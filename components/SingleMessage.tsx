@@ -31,6 +31,8 @@ import { deleteMessage } from "@/actions/deleteMessage";
 import { editMessage } from "@/actions/editMessage";
 import EmojiPicker from "./EmojiPicker";
 import { addGroupMembers } from "@/actions/addGroupMembers";
+import { removeGroupMember } from "@/actions/removeGroupMember";
+import { updateGroupDetails } from "@/actions/updateGroupDetails";
 
 type Conversation = NonNullable<
   Awaited<ReturnType<typeof getConversation>>
@@ -134,17 +136,24 @@ const SingleMessage = ({
   const [selectedMembers, setSelectedMembers] = useState<SearchUser[]>([]);
   const [isSearchingMembers, setIsSearchingMembers] = useState(false);
   const [isAddingMembers, setIsAddingMembers] = useState(false);
+  const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
 
+  const [groupName, setGroupName] = useState(conversation?.name ?? "");
+  const [isSavingGroupName, setIsSavingGroupName] = useState(false);
+  const [isUploadingGroupImage, setIsUploadingGroupImage] = useState(false);
+
+  
   const isCurrentUserAdmin =
   conversation?.participants.some(
     (participant) =>
       participant.id === conversation.currentUserId &&
-      participant.role === "ADMIN",
+    participant.role === "ADMIN",
   ) ?? false;
-
+  
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const mediaInputRef = useRef<HTMLInputElement>(null);
   const messageInputRef = useRef<HTMLInputElement>(null);
+  const groupImageInputRef = useRef<HTMLInputElement>(null);
 
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -160,6 +169,7 @@ const SingleMessage = ({
     setEditingMessageId(null);
     setEditContent("");
     setShowGroupDetails(false);
+    setGroupName(conversation?.name ?? "");
 
     setReadReceipts(
       Object.fromEntries(
@@ -355,6 +365,23 @@ const SingleMessage = ({
       joinConversation();
     };
 
+    const handleGroupMemberRemoved = (payload: {
+      conversationId: string;
+    }) => {
+      if (payload.conversationId !== conversationId) return;
+
+      router.replace("/messages");
+      router.refresh();
+    };
+
+    const handleGroupDetailsUpdated = (payload: {
+      conversationId: string;
+    }) => {
+      if (payload.conversationId !== conversationId) return;
+
+      router.refresh();
+    };
+
     socket.on("message:new", handleNewMessage);
     socket.on("typing:start", handleTypingStart);
     socket.on("typing:stop", handleTypingStop);
@@ -365,6 +392,8 @@ const SingleMessage = ({
     socket.on("message:deleted", handleMessageDeleted);
     socket.on("message:edited", handleMessageEdited);
     socket.on("group:members-updated", handleGroupMembersUpdated);
+    socket.on("group:member-removed", handleGroupMemberRemoved);
+    socket.on("group:details-updated", handleGroupDetailsUpdated);
     if (socket.connected) {
       joinConversation();
     }
@@ -380,6 +409,8 @@ const SingleMessage = ({
       socket.off("message:deleted", handleMessageDeleted);
       socket.off("message:edited", handleMessageEdited);
       socket.off("group:members-updated", handleGroupMembersUpdated);
+      socket.off("group:member-removed", handleGroupMemberRemoved);
+      socket.off("group:details-updated", handleGroupDetailsUpdated);
 
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
@@ -814,6 +845,182 @@ const SingleMessage = ({
     }
   };
 
+  const handleRemoveGroupMember = async (
+    memberId: string,
+    memberName: string,
+  ) => {
+    if (!conversation || !isCurrentUserAdmin || removingMemberId) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to remove ${memberName} from this group?`,
+    );
+
+    if (!confirmed) return;
+
+    setRemovingMemberId(memberId);
+
+    try {
+      const result = await removeGroupMember(conversation.id, memberId);
+
+      if (!result.success) {
+        alert(result.error || "Failed to remove this member.");
+        return;
+      }
+
+      router.refresh();
+    } catch (error) {
+      console.error("Remove group member error:", error);
+      alert("Something went wrong while removing this member.");
+    } finally {
+      setRemovingMemberId(null);
+    }
+  };
+
+  const handleSaveGroupName = async () => {
+    if (
+      !conversation?.isGroup ||
+      !isCurrentUserAdmin ||
+      isSavingGroupName
+    ) {
+      return;
+    }
+
+    const trimmedName = groupName.trim();
+
+    if (!trimmedName || trimmedName.length > 50) {
+      alert("Group name must be between 1 and 50 characters.");
+      return;
+    }
+
+    if (trimmedName === (conversation.name ?? "")) {
+      return;
+    }
+
+    setIsSavingGroupName(true);
+
+    try {
+      const result = await updateGroupDetails(conversation.id, {
+        name: trimmedName,
+      });
+
+      if (!result.success) {
+        alert(result.error || "Unable to update group name.");
+        return;
+      }
+
+      router.refresh();
+    } catch (error) {
+      console.error("Update group name error:", error);
+      alert("Something went wrong while updating the group name.");
+    } finally {
+      setIsSavingGroupName(false);
+    }
+  };
+
+  const handleGroupImageChange = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+
+    if (!file || !conversation?.isGroup || !isCurrentUserAdmin) {
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      alert("Group picture must be 10MB or less.");
+      event.target.value = "";
+      return;
+    }
+
+    setIsUploadingGroupImage(true);
+
+    try {
+      const authParams = await authenticator();
+
+      const uploadResponse = await upload({
+        ...authParams,
+        file,
+        fileName: file.name,
+        folder: "/groups",
+        abortSignal: new AbortController().signal,
+        transformation: {
+          pre: "w-600",
+        },
+      });
+
+      if (uploadResponse.fileType !== "image") {
+        throw new Error("The uploaded file is not an image.");
+      }
+
+      const result = await updateGroupDetails(conversation.id, {
+        img: uploadResponse.url,
+      });
+
+      if (!result.success) {
+        alert(result.error || "Unable to update group picture.");
+        return;
+      }
+
+      router.refresh();
+    } catch (error) {
+      console.error("Update group picture error:", error);
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while uploading the group picture.",
+      );
+    } finally {
+      setIsUploadingGroupImage(false);
+
+      if (groupImageInputRef.current) {
+        groupImageInputRef.current.value = "";
+      }
+    }
+  };
+
+  const handleRemoveGroupImage = async () => {
+    if (
+      !conversation?.isGroup ||
+      !isCurrentUserAdmin ||
+      !conversation.img ||
+      isUploadingGroupImage
+    ) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to remove the group picture?",
+    );
+
+    if (!confirmed) return;
+
+    setIsUploadingGroupImage(true);
+
+    try {
+      const result = await updateGroupDetails(conversation.id, {
+        img: null,
+      });
+
+      if (!result.success) {
+        alert(result.error || "Unable to remove group picture.");
+        return;
+      }
+
+      router.refresh();
+    } catch (error) {
+      console.error("Remove group picture error:", error);
+      alert("Something went wrong while removing the group picture.");
+    } finally {
+      setIsUploadingGroupImage(false);
+    }
+  };
+
   // Jump to the original message from a quoted preview.
   const handleJumpToMessage = (messageId: string) => {
     const originalElement = document.getElementById(
@@ -1121,8 +1328,8 @@ const SingleMessage = ({
       </div>
 
       {conversation.isGroup && showGroupDetails && (
-        <div className="absolute top-20 right-4 z-30 w-80 max-w-[calc(100%-2rem)] rounded-xl border border-foreground/20 bg-background shadow-xl">
-          <div className="flex items-center justify-between p-4 border-b border-foreground/10">
+        <div className="absolute top-20 bottom-4 right-4 z-30 w-80 max-w-[calc(100%-2rem)] flex flex-col overflow-hidden rounded-xl border border-foreground/20 bg-background shadow-xl">
+          <div className="flex shrink-0 items-center justify-between p-4 border-b border-foreground/10">
             <div className="min-w-0">
               <p className="font-semibold truncate">
                 {conversation.name || "Group conversation"}
@@ -1143,7 +1350,92 @@ const SingleMessage = ({
             </button>
           </div>
 
-          <div className="p-4">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+
+            {isCurrentUserAdmin && (
+              <div className="mb-5 pb-5 border-b border-foreground/10">
+                <p className="text-sm font-semibold mb-3">
+                  Edit group details
+                </p>
+
+                <div className="flex items-center gap-3 mb-4">
+                  <ImageComp
+                    src={conversation.img || "general/noAvatar.png"}
+                    alt={conversation.name || "Group picture"}
+                    w={64}
+                    h={64}
+                    className="w-16 h-16 rounded-full object-cover shrink-0"
+                  />
+
+                  <div className="flex flex-col gap-2 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => groupImageInputRef.current?.click()}
+                      disabled={isUploadingGroupImage}
+                      className="text-sm font-medium text-left hover:opacity-70 disabled:opacity-50"
+                    >
+                      {isUploadingGroupImage
+                        ? "Uploading..."
+                        : conversation.img
+                          ? "Change group picture"
+                          : "Add group picture"}
+                    </button>
+
+                    {conversation.img && (
+                      <button
+                        type="button"
+                        onClick={handleRemoveGroupImage}
+                        disabled={isUploadingGroupImage}
+                        className="text-xs text-red-500 text-left hover:opacity-70 disabled:opacity-50"
+                      >
+                        Remove picture
+                      </button>
+                    )}
+                  </div>
+
+                  <input
+                    ref={groupImageInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleGroupImageChange}
+                    className="hidden"
+                    disabled={isUploadingGroupImage}
+                  />
+                </div>
+
+                <label
+                  htmlFor="group-name"
+                  className="block text-xs font-medium text-foreground/60 mb-2"
+                >
+                  Group name
+                </label>
+
+                <input
+                  id="group-name"
+                  type="text"
+                  value={groupName}
+                  onChange={(event) => setGroupName(event.target.value)}
+                  maxLength={50}
+                  placeholder="Enter group name"
+                  disabled={isSavingGroupName}
+                  className="w-full p-2 text-sm rounded-lg border border-foreground/20 bg-background text-foreground focus:outline-none focus:border-foreground"
+                />
+
+                <button
+                  type="button"
+                  onClick={handleSaveGroupName}
+                  disabled={
+                    isSavingGroupName ||
+                    !groupName.trim() ||
+                    groupName.trim() === (conversation.name ?? "")
+                  }
+                  className="w-full mt-3 p-2 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {isSavingGroupName ? "Saving..." : "Save group name"}
+                </button>
+              </div>
+            )}
+
             {isCurrentUserAdmin && (
               <div className="mb-5">
                 <p className="text-sm font-semibold mb-3">
@@ -1242,7 +1534,7 @@ const SingleMessage = ({
               Group members
             </p>
 
-            <div className="max-h-72 overflow-y-auto flex flex-col gap-3">
+            <div className="flex flex-col gap-3">
               {conversation.participants.map((participant) => {
                 const participantName =
                   participant.displayName ||
@@ -1287,6 +1579,21 @@ const SingleMessage = ({
                     {presence[participant.id]?.isOnline && (
                       <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" />
                     )}
+
+                    {isCurrentUserAdmin &&
+                      !isCurrentUser &&
+                      participant.role === "MEMBER" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleRemoveGroupMember(participant.id, participantName)
+                          }
+                          disabled={removingMemberId !== null}
+                          className="shrink-0 rounded-md px-3 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+                        >
+                          {removingMemberId === participant.id ? "Removing..." : "Remove"}
+                        </button>
+                      )}
                   </div>
                 );
               })}
