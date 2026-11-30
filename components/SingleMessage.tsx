@@ -614,10 +614,9 @@ const SingleMessage = ({
       otherParticipant?.username ||
       "Unknown user";
 
-  const image =
-    conversation.img ||
-    otherParticipant?.img ||
-    "general/noAvatar.png";
+  const image = conversation.isGroup
+    ? conversation.img || "general/DefaultGroupA.jpg"
+    : otherParticipant?.img || "general/noAvatar.png";
 
   const otherParticipantReadAt = otherParticipant
     ? readReceipts[otherParticipant.id]
@@ -1360,7 +1359,7 @@ const SingleMessage = ({
 
                 <div className="flex items-center gap-3 mb-4">
                   <ImageComp
-                    src={conversation.img || "general/noAvatar.png"}
+                    src={conversation.img || "general/DefaultGroupA.jpg"}
                     alt={conversation.name || "Group picture"}
                     w={64}
                     h={64}
@@ -1404,14 +1403,14 @@ const SingleMessage = ({
                 </div>
 
                 <label
-                  htmlFor="group-name"
+                  htmlFor="edit-group-name"
                   className="block text-xs font-medium text-foreground/60 mb-2"
                 >
                   Group name
                 </label>
 
                 <input
-                  id="group-name"
+                  id="edit-group-name"
                   type="text"
                   value={groupName}
                   onChange={(event) => setGroupName(event.target.value)}

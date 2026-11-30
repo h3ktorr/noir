@@ -258,10 +258,9 @@ const AllMessages = ({
                 otherParticipant?.username ||
                 "Unknown user";
 
-            const image =
-              conversation.img ||
-              otherParticipant?.img ||
-              "general/noAvatar.png";
+            const image = conversation.isGroup
+            ? conversation.img || "general/DefaultGroupA.jpg"
+            : otherParticipant?.img || "general/noAvatar.png";
 
             const lastMessage = conversation.lastMessage;
 
