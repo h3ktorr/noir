@@ -136,3 +136,66 @@ add emogis
 8. Group messaging
    
    Build the group interface on top of the existing conversation and participant architecture.
+
+
+
+   NOIR Daily
+Live dashboard
+
+THURSDAY, DECEMBER 3 · YOUR DAILY BRIEFING
+Weather
+
+29°C
+Partly cloudy · Kano
+Humidity 42%
+
+Wind 12 km/h
+
+
+Top Headlines
+News
+
+Technology & AI
+
+Latest developments in artificial intelligence and technology.
+
+World & Business
+
+Latest global business and economic developments.
+
+
+
+Crypto Market
+
+Bitcoin
+
+BTC
+
+$—
+
+Ethereum
+
+ETH
+
+$—
+
+Solana
+
+SOL
+
+$—
+
+Illustrative placeholders, not live prices.
+Developer Spotlight
+
+Discover interesting open-source projects.
+
+Trending repositories, programming languages and new tools.
+
+Today's Inspiration
+
+"Great things are done by a series of small things brought together."
+
+— Vincent van Gogh
+
+Powered by external data sources · NOIR
