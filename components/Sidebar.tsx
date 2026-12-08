@@ -3,7 +3,13 @@
 
 import { AppContext } from "@/context/AppContext";
 import { useContext, useEffect, useState } from "react";
-import { House, Mail, Bell, User, SquarePen } from "lucide-react";
+import {
+  House,
+  Mail,
+  Bell,
+  User,
+  SquarePen,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
@@ -73,7 +79,7 @@ const Sidebar = () => {
       window.removeEventListener("notificationRead", handleNotificationRead);
       window.removeEventListener(
         "notificationsRead",
-        handleAllNotificationsRead,
+        handleAllNotificationsRead
       );
     };
   }, [user, isLoaded]);
@@ -109,82 +115,141 @@ const Sidebar = () => {
     };
   }, [user, isLoaded]);
 
+  const isHomeActive = pathname === "/";
+  const isMessagesActive = pathname.startsWith("/messages");
+  const isNotificationsActive = pathname.startsWith("/notifications");
+  const isProfileActive =
+    !!username &&
+    (pathname === `/${username}` || pathname.startsWith(`/${username}/`));
+
+  const iconClass = "w-7 h-7 md:w-11.25 md:h-11.25";
+
+  const linkClass = `
+    relative flex items-center justify-center
+    w-12 h-12 md:w-14 md:h-14
+    rounded-xl
+    transition-colors
+    hover:bg-foreground/5
+    focus-visible:outline-none
+    focus-visible:ring-2 focus-visible:ring-primary
+  `;
+
   return (
     <aside
       className="
-        fixed z-50 bg-background border-foreground text-foreground
-        bottom-0 left-0 w-full h-16
+        fixed z-50
+        left-0 bottom-0
+        w-full h-16
         flex flex-row items-center justify-around
-        border-t
-        md:top-0 md:left-0 md:bottom-auto
+        px-2
+        border-t border-foreground
+        bg-background text-foreground
+
+        pb-[env(safe-area-inset-bottom)]
+
+        md:top-0 md:bottom-auto
+        md:left-0
         md:w-24 md:h-screen
         md:flex-col md:justify-center
-        md:gap-12
+        md:gap-10
+        md:px-0 md:pb-0
         md:border-t-0 md:border-r
       "
     >
-      <Link href="/">
+      {/* HOME */}
+      <Link
+        href="/"
+        aria-label="Home"
+        aria-current={isHomeActive ? "page" : undefined}
+        className={linkClass}
+      >
         <House
-          size={32}
-          className="md:w-11.25 md:h-11.25"
-          fill={pathname === "/" ? "currentColor" : "none"}
+          className={iconClass}
+          fill={isHomeActive ? "currentColor" : "none"}
         />
       </Link>
 
-      <Link href="/messages" className="relative">
+      {/* MESSAGES */}
+      <Link
+        href="/messages"
+        aria-label="Messages"
+        aria-current={isMessagesActive ? "page" : undefined}
+        className={linkClass}
+      >
         <Mail
-          size={32}
-          className="md:w-11.25 md:h-11.25"
-          fill={pathname.startsWith("/messages") ? "currentColor" : "none"}
+          className={iconClass}
+          fill={isMessagesActive ? "currentColor" : "none"}
         />
 
         {unreadMessageCount > 0 && (
-          <span className="
-            absolute -top-2 -right-2
-            flex h-5 min-w-5 items-center justify-center
-            rounded-full bg-red-500 px-1
-            text-[10px] font-bold text-white
-          ">
+          <span
+            className="
+              absolute top-0 right-0
+              flex h-5 min-w-5 items-center justify-center
+              rounded-full bg-red-500 px-1
+              text-[10px] font-bold text-white
+              translate-x-1/4 -translate-y-1/4
+            "
+          >
             {unreadMessageCount > 99 ? "99+" : unreadMessageCount}
           </span>
         )}
       </Link>
 
-      <Link href="/notifications" className="relative">
+      {/* NOTIFICATIONS */}
+      <Link
+        href="/notifications"
+        aria-label="Notifications"
+        aria-current={isNotificationsActive ? "page" : undefined}
+        className={linkClass}
+      >
         <Bell
-          size={32}
-          className="md:w-11.25 md:h-11.25"
-          fill={pathname.startsWith("/notifications") ? "currentColor" : "none"}
+          className={iconClass}
+          fill={isNotificationsActive ? "currentColor" : "none"}
         />
 
         {unreadCount > 0 && (
-          <span className="
-            absolute -top-2 -right-2
-            flex h-5 min-w-5 items-center justify-center
-            rounded-full bg-red-500 px-1
-            text-[10px] font-bold text-white
-          ">
+          <span
+            className="
+              absolute top-0 right-0
+              flex h-5 min-w-5 items-center justify-center
+              rounded-full bg-red-500 px-1
+              text-[10px] font-bold text-white
+              translate-x-1/4 -translate-y-1/4
+            "
+          >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
       </Link>
 
+      {/* PROFILE */}
       {isLoaded && username && (
-        <Link href={`/${username}`}>
+        <Link
+          href={`/${username}`}
+          aria-label="Profile"
+          aria-current={isProfileActive ? "page" : undefined}
+          className={linkClass}
+        >
           <User
-            size={32}
-            className="md:w-11.25 md:h-11.25"
-            fill={pathname.startsWith(`/${username}`) ? "currentColor" : "none"}
+            className={iconClass}
+            fill={isProfileActive ? "currentColor" : "none"}
           />
         </Link>
       )}
 
+      {/* CREATE POST */}
       <button
+        type="button"
         onClick={openCreatePost}
         aria-label="Create post"
-        className="text-foreground hover:cursor-pointer"
+        className={`
+          ${linkClass}
+          text-foreground
+          cursor-pointer
+        `}
       >
-        <SquarePen size={32} className="md:w-11.25 md:h-11.25" />
+        <SquarePen className={iconClass} />
       </button>
     </aside>
   );

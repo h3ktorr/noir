@@ -3,7 +3,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ImageComp from "@/components/ImageComp";
 
@@ -15,8 +14,6 @@ type SearchUser = {
 };
 
 const Navbar = () => {
-  const router = useRouter();
-
   const [query, setQuery] = useState("");
   const [users, setUsers] = useState<SearchUser[]>([]);
   const [loading, setLoading] = useState(false);
@@ -97,35 +94,43 @@ const Navbar = () => {
 
   return (
     <div
-      className="fixed top-0 md:left-24
-      h-14 w-screen
-      md:w-[calc(100vw-6rem)]
-      flex items-center justify-between
-      border-b border-foreground
-      px-8
-      bg-background
-      z-40"
+      className="
+        fixed top-0 left-0 md:left-24
+        h-14 w-full
+        md:w-[calc(100vw-6rem)]
+        flex items-center justify-between gap-3
+        border-b border-foreground
+        px-4 sm:px-6 md:px-8
+        bg-background
+        z-40
+      "
     >
-      <Image
-        src="/light-logo.svg"
-        alt="Logo"
-        width={100}
-        height={62}
-        className="dark:hidden w-25 h-15.5 cursor-pointer -z-10"
-        onClick={() => router.push("/")}
-      />
+      {/* LOGO */}
+      <Link href="/" className="shrink-0">
+        <Image
+          src="/light-logo.svg"
+          alt="NOIR"
+          width={100}
+          height={62}
+          priority
+          className="dark:hidden w-20 sm:w-25 h-auto cursor-pointer"
+        />
 
-      <Image
-        src="/dark-logo.svg"
-        alt="Logo"
-        width={100}
-        height={62}
-        className="hidden dark:block w-25 h-15.5 cursor-pointer -z-10"
-        onClick={() => router.push("/")}
-      />
+        <Image
+          src="/dark-logo.svg"
+          alt="NOIR"
+          width={100}
+          height={62}
+          priority
+          className="hidden dark:block w-20 sm:w-25 h-auto cursor-pointer"
+        />
+      </Link>
 
       {/* USER SEARCH */}
-      <div ref={searchRef} className="relative hidden md:block">
+      <div
+        ref={searchRef}
+        className="relative flex-1 max-w-72 min-w-0"
+      >
         <input
           type="text"
           value={query}
@@ -140,19 +145,32 @@ const Navbar = () => {
             }
           }}
           placeholder="Search username..."
+          aria-label="Search users by username"
           autoComplete="off"
-          className="px-4 py-2 text-base w-72 rounded-md
-          bg-background border border-foreground
-          focus:outline-none focus:ring-2 focus:ring-primary"
+          className="
+            w-full min-w-0
+            px-3 sm:px-4 py-2
+            text-sm sm:text-base
+            rounded-md
+            bg-background
+            border border-foreground
+            focus:outline-none
+            focus:ring-2 focus:ring-primary
+          "
         />
 
         {isOpen && query.trim() && (
           <div
             onMouseDown={(e) => e.preventDefault()}
-            className="absolute top-full right-0 mt-2 w-80
-            max-h-96 overflow-y-auto rounded-xl
-            border border-foreground/20 bg-background
-            shadow-xl"
+            className="
+              absolute top-full right-0 mt-2
+              w-[min(20rem,calc(100vw-2rem))]
+              max-h-96 overflow-y-auto
+              rounded-xl
+              border border-foreground/20
+              bg-background
+              shadow-xl
+            "
           >
             {loading && (
               <p className="p-4 text-sm text-center text-foreground/60">
@@ -179,15 +197,17 @@ const Navbar = () => {
                   key={person.id}
                   href={`/${person.username}`}
                   onClick={handleSelectUser}
-                  className="flex items-center gap-3 p-3
-                  hover:bg-foreground/5 transition"
+                  className="
+                    flex items-center gap-3 p-3
+                    hover:bg-foreground/5 transition
+                  "
                 >
                   <ImageComp
                     src={person.img || "general/noAvatar.png"}
                     alt={person.displayName || person.username}
                     w={40}
                     h={40}
-                    className="rounded-full object-cover"
+                    className="rounded-full object-cover shrink-0"
                   />
 
                   <div className="min-w-0">

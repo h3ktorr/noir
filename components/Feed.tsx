@@ -30,7 +30,7 @@ const Feed = async ({ userProfileId }: { userProfileId?: string }) => {
   // Don't show a profile feed if either person has blocked the other.
   if (userProfileId && blockedUserIds.includes(userProfileId)) {
     return (
-      <div className="mx-auto max-w-xl px-6 py-12 text-center">
+      <div className="mx-auto w-full max-w-xl px-4 sm:px-6 py-12 text-center">
         <h2 className="text-lg font-semibold">Profile unavailable</h2>
         <p className="mt-2 text-sm text-foreground/60">
           You can't view this profile or its posts.
@@ -151,7 +151,14 @@ const Feed = async ({ userProfileId }: { userProfileId?: string }) => {
   });
 
   return (
-    <div className="m-auto lg:m-0 lg:border-r border-gray-100 max-w-fit">
+    <div
+      className="
+        m-auto
+        w-full min-w-0 max-w-full
+        lg:m-0 lg:w-auto lg:max-w-fit
+        lg:border-r border-gray-100
+      "
+    >
       {post.map((post) => (
         <Post key={post.id} post={post} />
       ))}

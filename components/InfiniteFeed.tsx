@@ -1,4 +1,5 @@
-"use client"
+
+"use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import InfiniteScroll from "react-infinite-scroll-component";
@@ -22,35 +23,69 @@ const fetchPosts = async (pageParam: number, userProfileId?: string) => {
   return res.json();
 };
 
-const InfiniteFeed = ({userProfileId}: {userProfileId?: string}) => {
-
-  const {data, error, status, hasNextPage, fetchNextPage} = useInfiniteQuery({
-    queryKey: ['posts', userProfileId ?? "home"],
-    queryFn: ({pageParam = 2}) => fetchPosts(pageParam, userProfileId),
+const InfiniteFeed = ({
+  userProfileId,
+}: {
+  userProfileId?: string;
+}) => {
+  const {
+    data,
+    error,
+    status,
+    hasNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["posts", userProfileId ?? "home"],
+    queryFn: ({ pageParam = 2 }) =>
+      fetchPosts(pageParam, userProfileId),
     initialPageParam: 2,
     getNextPageParam: (lastPage, allPages) => {
       return lastPage.hasMore ? allPages.length + 2 : undefined;
     },
-  })
+  });
 
-  if(error) return <div>Error: {error.message}</div>
-  if(status === 'pending') return <div>Loading...</div>
-  
-  const allPosts = data?.pages.flatMap(page => page.post) || [];
-  
+  if (error) {
+    return (
+      <div className="w-full min-w-0 px-4 py-6 text-center text-sm text-red-500">
+        Error: {error.message}
+      </div>
+    );
+  }
+
+  if (status === "pending") {
+    return (
+      <div className="w-full py-6 text-center text-sm text-foreground/60">
+        Loading...
+      </div>
+    );
+  }
+
+  const allPosts = data?.pages.flatMap((page) => page.post) || [];
+
   return (
-    <InfiniteScroll
-      dataLength={allPosts.length}
-      next={fetchNextPage} 
-      hasMore={hasNextPage} 
-      loader={<div>Loading...</div>}
-      endMessage={<div>All posts loaded</div>}
-    >
-      {allPosts.map((post) => (
-        <Post key={post.id} post={post} />
-      ))}
-    </InfiniteScroll>
-  )
-}
+    <div className="w-full min-w-0">
+      <InfiniteScroll
+        dataLength={allPosts.length}
+        next={fetchNextPage}
+        hasMore={hasNextPage}
+        loader={
+          <div className="py-6 text-center text-sm text-foreground/60">
+            Loading...
+          </div>
+        }
+        endMessage={
+          <div className="py-6 text-center text-sm text-foreground/60">
+            All posts loaded
+          </div>
+        }
+        className="w-full min-w-0"
+      >
+        {allPosts.map((post) => (
+          <Post key={post.id} post={post} />
+        ))}
+      </InfiniteScroll>
+    </div>
+  );
+};
 
-export default InfiniteFeed
+export default InfiniteFeed;
