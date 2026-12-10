@@ -34,18 +34,18 @@ export default function StoriesClient({ users }: StoriesClientProps) {
   const [activeStoryIndex, setActiveStoryIndex] = useState(0);
   const [viewerUsers, setViewerUsers] = useState<StoriesData | null>(null);
   const [viewedStoryIds, setViewedStoryIds] = useState<Set<number>>(
-    () => new Set(),
+    () => new Set()
   );
 
   const sortedUsers = [...users].sort((a, b) => {
     const aHasUnviewed = a.stories.some(
       (story) =>
-        story.views.length === 0 && !viewedStoryIds.has(story.id),
+        story.views.length === 0 && !viewedStoryIds.has(story.id)
     );
 
     const bHasUnviewed = b.stories.some(
       (story) =>
-        story.views.length === 0 && !viewedStoryIds.has(story.id),
+        story.views.length === 0 && !viewedStoryIds.has(story.id)
     );
 
     if (aHasUnviewed !== bHasUnviewed) {
@@ -54,8 +54,6 @@ export default function StoriesClient({ users }: StoriesClientProps) {
 
     return 0;
   });
-
-  const imageKitURL = process.env.NEXT_PUBLIC_URL_ENDPOINT;
 
   const handleStoryViewed = (storyId: number) => {
     setViewedStoryIds((previous) => {
@@ -70,7 +68,7 @@ export default function StoriesClient({ users }: StoriesClientProps) {
 
     const firstUnviewedIndex = profile.stories.findIndex(
       (story) =>
-        story.views.length === 0 && !viewedStoryIds.has(story.id),
+        story.views.length === 0 && !viewedStoryIds.has(story.id)
     );
 
     setActiveStoryIndex(firstUnviewedIndex === -1 ? 0 : firstUnviewedIndex);
@@ -80,18 +78,41 @@ export default function StoriesClient({ users }: StoriesClientProps) {
 
   return (
     <>
-      <div className="w-screen md:w-[calc(100vw-96px)] flex gap-4 overflow-x-auto overflow-y-hidden p-4 no-scrollbar border-b pb-6">
+      <div
+        className="
+          w-full min-w-0
+          flex gap-3 sm:gap-4
+          overflow-x-auto overflow-y-hidden
+          px-3 sm:px-4
+          pt-4 pb-6
+          no-scrollbar
+          border-b
+        "
+      >
+        {/* CREATE STORY */}
         <button
           type="button"
           onClick={() => setCreateStoryOpen(true)}
-          className="w-36 md:min-w-52 h-50 md:h-64 shrink-0 rounded-2xl border flex flex-col items-center justify-center gap-4"
+          className="
+            w-32 sm:w-36 md:w-44 lg:w-52
+            h-44 sm:h-50 md:h-56 lg:h-64
+            shrink-0
+            rounded-2xl border
+            flex flex-col items-center justify-center
+            gap-3 sm:gap-4
+          "
         >
-          <Plus size={40} className="text-foreground" />
-          <p className="text-foreground text-[1.15rem] md:text-2xl">
+          <Plus
+            size={32}
+            className="text-foreground sm:w-10 sm:h-10"
+          />
+
+          <p className="text-foreground text-base sm:text-lg md:text-2xl">
             Create Story
           </p>
         </button>
 
+        {/* USER STORIES */}
         {sortedUsers.map((profile, index) => {
           const latestStory = profile.stories[profile.stories.length - 1];
 
@@ -99,7 +120,7 @@ export default function StoriesClient({ users }: StoriesClientProps) {
 
           const hasUnviewedStories = profile.stories.some(
             (story) =>
-              story.views.length === 0 && !viewedStoryIds.has(story.id),
+              story.views.length === 0 && !viewedStoryIds.has(story.id)
           );
 
           return (
@@ -115,17 +136,25 @@ export default function StoriesClient({ users }: StoriesClientProps) {
                 }
               }}
               aria-label={`View ${profile.displayName || profile.username}'s stories`}
-              className="w-36 md:min-w-52 h-50 md:h-64 shrink-0 rounded-2xl p-1 shadow-md relative overflow-hidden cursor-pointer"
+              className="
+                relative shrink-0
+                w-32 sm:w-36 md:w-44 lg:w-52
+                h-44 sm:h-50 md:h-56 lg:h-64
+                rounded-2xl p-1
+                shadow-md overflow-hidden
+                cursor-pointer
+              "
             >
               <img
                 src={getStoryThumbnailUrl(
                   latestStory.mediaUrl,
-                  latestStory.mediaType,
+                  latestStory.mediaType
                 )}
                 alt=""
                 loading="lazy"
                 className="absolute inset-0 w-full h-full object-cover"
               />
+
               <div
                 className={`absolute inset-0 pointer-events-none ${
                   hasUnviewedStories
@@ -133,7 +162,13 @@ export default function StoriesClient({ users }: StoriesClientProps) {
                     : "bg-black/45"
                 }`}
               />
-              <div className="relative p-3 md:p-5 flex flex-col justify-between h-full text-white pointer-events-none">
+
+              <div className="
+                relative h-full
+                p-2 sm:p-3 md:p-4
+                flex flex-col justify-between
+                text-white pointer-events-none
+              ">
                 <Link
                   href={`/${profile.username}`}
                   onClick={(event) => event.stopPropagation()}
@@ -145,21 +180,35 @@ export default function StoriesClient({ users }: StoriesClientProps) {
                     alt={`${profile.username}'s profile picture`}
                     w={65}
                     h={65}
-                    className="rounded-full border-2 border-white object-cover"
+                    className="
+                      w-10 h-10
+                      sm:w-12 sm:h-12
+                      md:w-14 md:h-14
+                      rounded-full border-2 border-white object-cover
+                    "
                   />
                 </Link>
 
                 <Link
                   href={`/${profile.username}`}
                   onClick={(event) => event.stopPropagation()}
-                  className="flex items-center gap-1 text-[1.05rem] md:text-xl font-medium pointer-events-auto"
+                  className="
+                    flex items-center gap-1
+                    text-sm sm:text-base md:text-lg
+                    font-medium
+                    min-w-0
+                    pointer-events-auto
+                  "
                 >
                   <span className="truncate">
                     {profile.displayName || profile.username}
                   </span>
 
                   {profile.isOfficial && (
-                    <ShieldCheck size={17} className="shrink-0" />
+                    <ShieldCheck
+                      size={16}
+                      className="shrink-0"
+                    />
                   )}
                 </Link>
               </div>
@@ -168,6 +217,7 @@ export default function StoriesClient({ users }: StoriesClientProps) {
         })}
       </div>
 
+      {/* STORY VIEWER */}
       {activeUserIndex !== null && viewerUsers && (
         <StoryViewer
           users={viewerUsers}
@@ -180,6 +230,8 @@ export default function StoriesClient({ users }: StoriesClientProps) {
           onStoryViewed={handleStoryViewed}
         />
       )}
+
+      {/* CREATE STORY MODAL */}
       {createStoryOpen && (
         <CreateStory onClose={() => setCreateStoryOpen(false)} />
       )}

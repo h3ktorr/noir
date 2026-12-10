@@ -67,28 +67,46 @@ export default function HomeContent({
         {stories}
       </div>
 
+      
       {/* FEED AND DASHBOARD */}
-      <div className="flex w-full grow min-h-0">
+      <div className="flex w-full min-w-0 grow min-h-0">
         {/* SOCIAL FEED */}
         <div
-          className={`min-w-0 ${
-            activeTab === "feed" ? "block" : "hidden"
-          } lg:block`}
+          className={`
+            min-w-0
+            w-full
+            lg:w-auto
+            lg:flex-1
+            lg:max-w-[600px]
+            ${
+              activeTab === "feed" ? "block" : "hidden"
+            }
+            lg:block
+          `}
         >
           {feed}
         </div>
 
         {/* NOIR DAILY DASHBOARD */}
         <div
-          className={`min-w-0 w-full flex-1 overflow-y-auto ${
-            activeTab === "daily" ? "block" : "hidden"
-          } lg:block lg:max-h-screen`}
+          className={`
+            min-w-0
+            w-full
+            flex-1
+            overflow-y-auto
+            ${
+              activeTab === "daily" ? "block" : "hidden"
+            }
+            lg:block
+            lg:max-h-screen
+          `}
         >
           <div className="w-full lg:w-11/12 mx-auto px-4 lg:px-0 py-4 space-y-4">
             {dashboard}
           </div>
         </div>
       </div>
+
     </div>
   );
 }

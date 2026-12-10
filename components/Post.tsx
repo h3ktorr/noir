@@ -1,7 +1,6 @@
 
-import { Ellipsis, Repeat } from "lucide-react";
+import { Repeat } from "lucide-react";
 import ImageComp from "./ImageComp";
-import VideoComp from "./VideoComp";
 import Link from "next/link";
 import { Post as PostType } from "@prisma/client";
 import { format } from "timeago.js";
@@ -172,9 +171,9 @@ const Post = ({
                   h={originalPost.imgHeight || 600}
                   className="
                     block
-                    w-full max-w-75
-                    md:max-w-100
-                    h-auto max-h-100
+                    w-full max-w-full
+                    mx-auto
+                    h-auto max-h-125
                     rounded-2xl
                     object-contain
                   "

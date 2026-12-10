@@ -22,6 +22,27 @@ export default function CreateStory({ onClose }: CreateStoryProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Prevent the homepage from scrolling while the modal is open.
+  useEffect(() => {
+    const body = document.body;
+    const html = document.documentElement;
+
+    const previousBodyOverflow = body.style.overflow;
+    const previousHtmlOverflow = html.style.overflow;
+
+    body.classList.add("create-story-open");
+
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+
+    return () => {
+      body.classList.remove("create-story-open");
+
+      body.style.overflow = previousBodyOverflow;
+      html.style.overflow = previousHtmlOverflow;
+    };
+  }, []);
+
   useEffect(() => {
     if (!file) {
       setPreview(null);
@@ -55,7 +76,7 @@ export default function CreateStory({ onClose }: CreateStoryProps) {
       setError(
         isImage
           ? "Images must be 10 MB or smaller."
-          : "Videos must be 50 MB or smaller.",
+          : "Videos must be 50 MB or smaller."
       );
       return;
     }
@@ -105,7 +126,7 @@ export default function CreateStory({ onClose }: CreateStoryProps) {
       const result = await createStory(
         mediaUrl,
         mediaType,
-        visibility,
+        visibility
       );
 
       if (!result.success) {
@@ -120,7 +141,7 @@ export default function CreateStory({ onClose }: CreateStoryProps) {
       setError(
         error instanceof Error
           ? error.message
-          : "Something went wrong while uploading your story.",
+          : "Something went wrong while uploading your story."
       );
     } finally {
       setLoading(false);
@@ -129,46 +150,101 @@ export default function CreateStory({ onClose }: CreateStoryProps) {
 
   return (
     <div
-      className="fixed inset-0 z-60 bg-black/70 flex items-center justify-center p-4"
+      className="
+        fixed inset-0 z-60
+        flex items-center justify-center
+        bg-black/70
+        p-3 sm:p-4
+        pt-[max(0.75rem,env(safe-area-inset-top))]
+        pb-[max(0.75rem,env(safe-area-inset-bottom))]
+      "
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-background text-foreground p-5 space-y-5"
+        className="
+          w-full max-w-lg
+          max-h-full
+          overflow-y-auto
+          rounded-2xl
+          bg-background text-foreground
+          p-4 sm:p-5
+          space-y-4 sm:space-y-5
+        "
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Create Story</h2>
+        {/* HEADER */}
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg sm:text-xl font-semibold">
+            Create Story
+          </h2>
 
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
             aria-label="Close"
+            className="
+              shrink-0
+              p-2 -mr-2
+              rounded-full
+              hover:bg-muted
+              transition-colors
+              disabled:opacity-50
+            "
           >
-            <X size={24} />
+            <X size={22} className="sm:w-6 sm:h-6" />
           </button>
         </div>
 
-        <label className="flex flex-col items-center justify-center gap-3 border-2 border-dashed rounded-xl p-6 cursor-pointer min-h-48">
+        {/* MEDIA SELECTION AND PREVIEW */}
+        <label
+          className="
+            flex flex-col items-center justify-center
+            gap-3
+            border-2 border-dashed
+            rounded-xl
+            p-4 sm:p-6
+            cursor-pointer
+            min-h-44 sm:min-h-48
+            w-full
+          "
+        >
           {preview ? (
             file?.type.startsWith("video/") ? (
               <video
                 src={preview}
                 controls
-                className="max-h-64 max-w-full rounded-lg"
+                className="
+                  w-full
+                  max-h-[35dvh] sm:max-h-64
+                  rounded-lg
+                  object-contain
+                "
               />
             ) : (
               <img
                 src={preview}
                 alt="Story preview"
-                className="max-h-64 max-w-full rounded-lg object-contain"
+                className="
+                  max-w-full
+                  max-h-[35dvh] sm:max-h-64
+                  rounded-lg
+                  object-contain
+                "
               />
             )
           ) : (
             <>
-              <ImagePlus size={40} />
-              <span>Select an image or video</span>
-              <span className="text-sm text-muted-foreground">
+              <ImagePlus
+                size={36}
+                className="sm:w-10 sm:h-10"
+              />
+
+              <span className="text-sm sm:text-base text-center">
+                Select an image or video
+              </span>
+
+              <span className="text-xs sm:text-sm text-muted-foreground text-center">
                 Image: up to 10 MB · Video: up to 50 MB
               </span>
             </>
@@ -183,8 +259,11 @@ export default function CreateStory({ onClose }: CreateStoryProps) {
           />
         </label>
 
+        {/* VISIBILITY */}
         <div className="space-y-2">
-          <p className="font-medium">Who can view your story?</p>
+          <p className="font-medium text-sm sm:text-base">
+            Who can view your story?
+          </p>
 
           <select
             value={visibility}
@@ -192,24 +271,45 @@ export default function CreateStory({ onClose }: CreateStoryProps) {
               setVisibility(event.target.value as Visibility)
             }
             disabled={loading}
-            className="w-full rounded-lg border bg-background p-3"
+            className="
+              w-full
+              rounded-lg border
+              bg-background
+              p-3
+              text-sm sm:text-base
+              outline-none
+              focus:ring-2 focus:ring-primary/30
+              disabled:opacity-50
+            "
           >
             <option value="FOLLOWERS">Followers Only</option>
             <option value="PUBLIC">Public</option>
           </select>
         </div>
 
+        {/* ERROR */}
         {error && (
           <p className="text-sm text-red-500" role="alert">
             {error}
           </p>
         )}
 
+        {/* UPLOAD BUTTON */}
         <button
           type="button"
           onClick={handleUpload}
           disabled={!file || loading}
-          className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground p-3 font-medium disabled:opacity-50"
+          className="
+            w-full
+            flex items-center justify-center gap-2
+            rounded-lg
+            bg-primary text-primary-foreground
+            p-3
+            text-sm sm:text-base
+            font-medium
+            transition-opacity
+            disabled:opacity-50
+          "
         >
           <Upload size={18} />
           {loading ? "Uploading..." : "Share Story"}

@@ -1,11 +1,30 @@
-"use client"
+
+"use client";
 
 import { likePost, repostPost, savePost } from "@/action";
-import { Bookmark, Heart, MessageCircle, Repeat2 } from "lucide-react"
+import {
+  Bookmark,
+  Heart,
+  MessageCircle,
+  Repeat2,
+} from "lucide-react";
 import { useOptimistic, useState } from "react";
 
-const PostInteractions = ({count, isLiked, isReposted, isSaved, comment, postId, username, userId }: {
-  count: {likes: number; rePosts: number; comments: number};
+const PostInteractions = ({
+  count,
+  isLiked,
+  isReposted,
+  isSaved,
+  comment,
+  postId,
+  username,
+  userId,
+}: {
+  count: {
+    likes: number;
+    rePosts: number;
+    comments: number;
+  };
   isLiked: boolean;
   isReposted: boolean;
   isSaved: boolean;
@@ -14,35 +33,31 @@ const PostInteractions = ({count, isLiked, isReposted, isSaved, comment, postId,
   username: string;
   userId: string;
 }) => {
-  const likes = count.likes ?? 0;
-  const rePosts = count.rePosts ?? 0;
-  const comments = count.comments ?? 0;
-
   const [state, setState] = useState({
-    likes: count.likes,
-    isLiked: isLiked,
-    rePosts: count.rePosts,
-    isReposted: isReposted,
-    isSaved: isSaved,
-  })  
-  
-const likeAction = async () => {
-  
-  addOptimisticCount("like");
+    likes: count.likes ?? 0,
+    isLiked,
+    rePosts: count.rePosts ?? 0,
+    isReposted,
+    isSaved,
+  });
 
-  await likePost(postId);
+  const likeAction = async () => {
+    addOptimisticCount("like");
 
-  setState((prev) => ({
-    ...prev,
-    likes: prev.isLiked ? prev.likes - 1 : prev.likes + 1,
-    isLiked: !prev.isLiked,
-  }));
-};
+    await likePost(postId);
 
+    setState((prev) => ({
+      ...prev,
+      likes: prev.isLiked ? prev.likes - 1 : prev.likes + 1,
+      isLiked: !prev.isLiked,
+    }));
+  };
 
   const repostAction = async () => {
     addOptimisticCount("repost");
+
     await repostPost(postId);
+
     setState((prev) => ({
       ...prev,
       rePosts: prev.isReposted ? prev.rePosts - 1 : prev.rePosts + 1,
@@ -52,74 +67,145 @@ const likeAction = async () => {
 
   const saveAction = async () => {
     addOptimisticCount("save");
+
     await savePost(postId);
+
     setState((prev) => ({
       ...prev,
       isSaved: !prev.isSaved,
     }));
-  }
-  
-  const [optimisticCount, addOptimisticCount] = useOptimistic(state, (prev, type: "like" | "repost" | "save") => {
-    if(type === "like") {
-      return {
-        ...prev,
-        likes: prev.isLiked ? prev.likes - 1 : prev.likes + 1,
-        isLiked: !prev.isLiked,
-      }
-    }
-    if(type === "repost") {
-      return {
-        ...prev,
-        rePosts: prev.isReposted ? prev.rePosts - 1 : prev.rePosts + 1,
-        isReposted: !prev.isReposted,
-      }
-    }
-    if(type === "save") {
-      return {
-        ...prev,
-        isSaved: !prev.isSaved,
-      }
-    }
-    return prev;
-  })
+  };
 
+  const [optimisticCount, addOptimisticCount] = useOptimistic(
+    state,
+    (prev, type: "like" | "repost" | "save") => {
+      if (type === "like") {
+        return {
+          ...prev,
+          likes: prev.isLiked ? prev.likes - 1 : prev.likes + 1,
+          isLiked: !prev.isLiked,
+        };
+      }
+
+      if (type === "repost") {
+        return {
+          ...prev,
+          rePosts: prev.isReposted
+            ? prev.rePosts - 1
+            : prev.rePosts + 1,
+          isReposted: !prev.isReposted,
+        };
+      }
+
+      if (type === "save") {
+        return {
+          ...prev,
+          isSaved: !prev.isSaved,
+        };
+      }
+
+      return prev;
+    }
+  );
 
   return (
-    <div className={`flex ml-8 md:ml-0 pt-4 md:pt-8 gap-10 md:gap-16 items-center ${comment ? "justify-start md:justify-between" : "justify-start md:justify-end mr-10"}`}>
+    <div
+      className={`
+        flex items-center
+        w-full min-w-0
+        pt-4 md:pt-8
+        px-8 sm:px-4 md:px-0 justify-between
+        ${
+          comment
+            ? "justify-between"
+            : "justify-between md:justify-end md:gap-12"
+        }
+      `}
+    >
       {/* LIKE */}
-       <form action={likeAction} className="flex gap-1 group items-center">
-        <button className="" type="submit">
-          <Heart size={17} className={`text-foreground md:w-6.75 md:h-6.75 cursor-pointer hover:text-red-500 ${optimisticCount.isLiked ? "text-red-500" : ""}`} />
-        </button>
-        <span className="text-foreground/70 ml-2 self-center">{optimisticCount.likes}</span>
-       </form>
-      {/* REPOST */}
-       <form action={repostAction} className="flex gap-1 group items-center">
-        <button className="" type="submit">
-          <Repeat2 size={17} className={`text-foreground md:w-6.75 md:h-6.75 cursor-pointer hover:text-green-500 ${optimisticCount.isReposted ? "text-green-500" : ""}`} />
-        </button>
-        <span className="text-foreground/70 ml-2 self-center">{optimisticCount.rePosts}</span>
-       </form>
-      {/* COMMENT */}
-       <div className="flex gap-1 group items-center">
-        <MessageCircle size={15} className="text-foreground md:w-6.75 md:h-6.75 cursor-pointer hover:text-blue-500" />
-        <span className="text-foreground/70 ml-2 self-center">{comments}</span>
-       </div>
-      {/* SAVE */}
-       <form action={saveAction} className="flex gap-1 group">
-        <button className="" type="submit">
-          <Bookmark
-            size={17}
-            className={`cursor-pointer md:w-6.75 md:h-6.75 ${
-              optimisticCount.isSaved
-                ? "text-blue-500 fill-blue-500"
-                : "text-foreground"
-            }`}
+      <form
+        action={likeAction}
+        className="flex items-center gap-2"
+      >
+        <button type="submit" aria-label="Like post">
+          <Heart
+            className={`
+              w-5 h-5 md:w-6 md:h-6
+              cursor-pointer transition-colors
+              hover:text-red-500
+              ${
+                optimisticCount.isLiked
+                  ? "text-red-500 fill-red-500"
+                  : "text-foreground"
+              }
+            `}
           />
         </button>
-       </form>
-     </div>
-  )
-}
 
-export default PostInteractions
+        <span className="text-sm text-foreground/70 tabular-nums">
+          {optimisticCount.likes}
+        </span>
+      </form>
+
+      {/* REPOST */}
+      <form
+        action={repostAction}
+        className="flex items-center gap-2"
+      >
+        <button type="submit" aria-label="Repost">
+          <Repeat2
+            className={`
+              w-5 h-5 md:w-6 md:h-6
+              cursor-pointer transition-colors
+              hover:text-green-500
+              ${
+                optimisticCount.isReposted
+                  ? "text-green-500"
+                  : "text-foreground"
+              }
+            `}
+          />
+        </button>
+
+        <span className="text-sm text-foreground/70 tabular-nums">
+          {optimisticCount.rePosts}
+        </span>
+      </form>
+
+      {/* COMMENT */}
+      <div className="flex items-center gap-2">
+        <MessageCircle
+          className="
+            w-5 h-5 md:w-6 md:h-6
+            text-foreground
+            cursor-pointer
+            hover:text-blue-500
+          "
+        />
+
+        <span className="text-sm text-foreground/70 tabular-nums">
+          {count.comments ?? 0}
+        </span>
+      </div>
+
+      {/* SAVE */}
+      <form action={saveAction}>
+        <button type="submit" aria-label="Save post">
+          <Bookmark
+            className={`
+              w-5 h-5 md:w-6 md:h-6
+              cursor-pointer transition-colors
+              ${
+                optimisticCount.isSaved
+                  ? "text-blue-500 fill-blue-500"
+                  : "text-foreground"
+              }
+            `}
+          />
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export default PostInteractions;
