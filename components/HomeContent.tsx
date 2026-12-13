@@ -77,7 +77,7 @@ export default function HomeContent({
             w-full
             lg:w-auto
             lg:flex-1
-            lg:max-w-[600px]
+            lg:max-w-150
             ${
               activeTab === "feed" ? "block" : "hidden"
             }

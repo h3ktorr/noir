@@ -28,7 +28,7 @@ const EmojiPicker = ({
   };
 
   return (
-    <div className="relative shrink-0">
+    <div className="relative flex h-10 shrink-0 items-center justify-center">
       <button
         type="button"
         onClick={() => setIsOpen((previous) => !previous)}
@@ -36,14 +36,14 @@ const EmojiPicker = ({
         title="Add emoji"
         aria-label="Add emoji"
         aria-expanded={isOpen}
-        className="cursor-pointer disabled:opacity-50"
+        className="flex h-10 w-10 items-center justify-center leading-none cursor-pointer disabled:opacity-50"
       >
         <Smile size={22} />
       </button>
 
       {isOpen && (
         <div className="absolute bottom-full left-0 z-30 mb-3 w-64 rounded-xl border border-foreground/20 bg-background p-3 shadow-xl">
-          <div className="flex items-center justify-between mb-2">
+          <div className="mb-2 flex items-center justify-between">
             <p className="text-sm font-semibold">Choose an emoji</p>
 
             <button
@@ -61,7 +61,7 @@ const EmojiPicker = ({
                 key={emoji}
                 type="button"
                 onClick={() => handleSelect(emoji)}
-                className="h-9 w-9 rounded-lg text-xl hover:bg-foreground/10 transition-colors"
+                className="h-9 w-9 rounded-lg text-xl transition-colors hover:bg-foreground/10"
                 aria-label={`Insert ${emoji}`}
               >
                 {emoji}

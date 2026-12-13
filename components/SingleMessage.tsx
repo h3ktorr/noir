@@ -2,8 +2,6 @@
 "use client";
 
 import {
-  Phone,
-  Video,
   EllipsisVertical,
   Send,
   ImagePlus,
@@ -11,6 +9,7 @@ import {
   Trash2,
   Reply,
   Pencil,
+  ArrowLeft,
 } from "lucide-react";
 import {
   ImageKitAbortError,
@@ -1241,20 +1240,30 @@ const SingleMessage = ({
   };
 
   return (
-    <div className="w-1/2 flex-col h-full hidden lg:flex relative">
+    <div className="absolute inset-0 z-20 flex h-full min-h-0 w-full min-w-0 flex-col bg-background lg:relative lg:inset-auto lg:z-auto lg:w-1/2">
       {/* Messages Header */}
       <div className="flex items-center justify-between p-4 border-b border-foreground">
-        <div className="flex items-center min-w-0">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => router.replace("/messages")}
+            className="shrink-0 rounded-full p-2 hover:bg-foreground/10 lg:hidden"
+            aria-label="Back to conversations"
+            title="Back to conversations"
+          >
+            <ArrowLeft size={20} />
+          </button>
+
           <ImageComp
             src={image}
             alt={name}
             w={48}
             h={48}
-            className="w-12 h-12 rounded-full mr-4"
+            className="mr-1 h-10 w-10 shrink-0 rounded-full sm:mr-2 sm:h-12 sm:w-12"
           />
 
           <div className="min-w-0">
-            <p className="font-medium truncate">{name}</p>
+            <p className="truncate font-medium">{name}</p>
 
             {!conversation.isGroup && otherParticipant && (
               <p className="text-xs text-foreground/60">
@@ -1306,9 +1315,6 @@ const SingleMessage = ({
         </div>
 
         <div className="flex gap-4 items-center shrink-0">
-          <Phone size={20} />
-          <Video size={20} />
-
           {conversation.isGroup && (
             <button
               type="button"
@@ -1327,7 +1333,7 @@ const SingleMessage = ({
       </div>
 
       {conversation.isGroup && showGroupDetails && (
-        <div className="absolute top-20 bottom-4 right-4 z-30 w-80 max-w-[calc(100%-2rem)] flex flex-col overflow-hidden rounded-xl border border-foreground/20 bg-background shadow-xl">
+        <div className="absolute inset-x-3 top-16 bottom-3 z-30 flex flex-col overflow-hidden rounded-xl border border-foreground/20 bg-background shadow-xl sm:inset-x-auto sm:right-4 sm:top-20 sm:bottom-4 sm:w-80">
           <div className="flex shrink-0 items-center justify-between p-4 border-b border-foreground/10">
             <div className="min-w-0">
               <p className="font-semibold truncate">
@@ -1349,7 +1355,7 @@ const SingleMessage = ({
             </button>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
 
             {isCurrentUserAdmin && (
               <div className="mb-5 pb-5 border-b border-foreground/10">
@@ -1602,7 +1608,7 @@ const SingleMessage = ({
       )}
 
       {/* Messages Body */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-3 sm:gap-4 sm:p-4">
         {messages.length === 0 ? (
           <div className="flex-1 flex items-center justify-center">
             <p className="text-sm text-foreground/60">
@@ -1630,7 +1636,7 @@ const SingleMessage = ({
                 }`}
               >
                 <div
-                  className={`max-w-xs p-4 rounded-2xl ${
+                  className={`max-w-[85%] min-w-0 break-words p-3 sm:max-w-xs sm:p-4 rounded-2xl ${
                     isOutgoing
                       ? "bg-foreground text-background rounded-tr-none"
                       : "bg-foreground/10 rounded-tl-none"
@@ -1813,10 +1819,10 @@ const SingleMessage = ({
 
       {/* Reply Preview */}
       {replyingTo && (
-        <div className="px-4 pt-3 border-t border-foreground/20">
+        <div className="px-3 pt-3 sm:px-4 border-t border-foreground/20">
           <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-foreground/5">
             <div className="min-w-0 border-l-4 border-foreground/50 pl-3">
-              <p className="text-xs font-semibold mb-1">
+              <p className="mb-1 truncate text-xs font-semibold">
                 Replying to{" "}
                 {replyingTo.sender.displayName ||
                   replyingTo.sender.username}
@@ -1842,8 +1848,8 @@ const SingleMessage = ({
 
       {/* Media Preview */}
       {selectedMedia && mediaPreview && (
-        <div className="px-4 pt-3 border-t border-foreground/20">
-          <div className="relative w-36">
+        <div className="px-3 pt-3 sm:px-4 border-t border-foreground/20">
+          <div className="relative w-36 max-w-full">
             {selectedMedia.type.startsWith("image/") ? (
               <img
                 src={mediaPreview}
@@ -1854,7 +1860,7 @@ const SingleMessage = ({
               <video
                 src={mediaPreview}
                 controls
-                className="w-full max-h-32 rounded-lg"
+                className="w-full max-h-32 rounded-lg object-contain"
               />
             )}
 
@@ -1878,7 +1884,7 @@ const SingleMessage = ({
       {/* Messages Footer */}
       <form
         onSubmit={handleSendMessage}
-        className="p-4 border-t border-foreground bottom-0 flex items-center gap-3"
+        className="flex shrink-0 items-center justify-center gap-2 border-t border-foreground p-3 sm:gap-3 sm:p-4"
       >
         <input
           ref={mediaInputRef}
@@ -1894,15 +1900,17 @@ const SingleMessage = ({
           onClick={() => mediaInputRef.current?.click()}
           disabled={isSending}
           title="Attach image or video"
-          className="cursor-pointer disabled:opacity-50"
+          className="flex shrink-0 items-center justify-center cursor-pointer disabled:opacity-50"
         >
           <ImagePlus size={22} />
         </button>
 
-        <EmojiPicker
-          onSelect={handleEmojiSelect}
-          disabled={isSending}
-        />
+        <div className="flex shrink-0 items-center justify-center">
+          <EmojiPicker
+            onSelect={handleEmojiSelect}
+            disabled={isSending}
+          />
+        </div>
 
         <input
           ref={messageInputRef}
@@ -1913,7 +1921,7 @@ const SingleMessage = ({
             replyingTo ? "Write a reply..." : "Type a message..."
           }
           disabled={isSending}
-          className="w-full p-2 border border-foreground rounded-full bg-background text-foreground focus:outline-none disabled:opacity-50"
+          className="min-w-0 flex-1 rounded-full border border-foreground bg-background p-2 text-sm text-foreground focus:outline-none disabled:opacity-50 sm:text-base"
         />
 
         <button
