@@ -1744,8 +1744,8 @@ const SingleMessage = ({
                     </>
                   )}
 
-                  <div className="flex items-center justify-between gap-4 mt-2">
-                    <div className="flex items-center gap-3">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <button
                         type="button"
                         onClick={() => handleReply(message)}
@@ -1788,7 +1788,7 @@ const SingleMessage = ({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 text-[10px] opacity-60">
+                    <div className="ml-auto flex min-w-0 items-center gap-2 text-[10px] opacity-60">
                       {message.editedAt && !message.deletedAt && (
                         <span>Edited</span>
                       )}
