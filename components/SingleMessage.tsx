@@ -1636,7 +1636,7 @@ const SingleMessage = ({
                 }`}
               >
                 <div
-                  className={`max-w-[85%] min-w-0 break-words p-3 sm:max-w-xs sm:p-4 rounded-2xl ${
+                  className={`max-w-[85%] min-w-0 wrap-break-word p-3 sm:max-w-xs sm:p-4 rounded-2xl ${
                     isOutgoing
                       ? "bg-foreground text-background rounded-tr-none"
                       : "bg-foreground/10 rounded-tl-none"

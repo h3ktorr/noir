@@ -84,15 +84,15 @@ const FollowList = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg max-h-[80vh] overflow-hidden rounded-2xl bg-background shadow-xl flex flex-col">
+      <div className="flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-background shadow-xl sm:max-h-[80vh]">
 
         {/* HEADER */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-300">
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-300 p-3 sm:p-4">
           <h2 className="text-lg font-semibold">
             {type === "followers" ? "Followers" : "Following"}
           </h2>
@@ -134,7 +134,7 @@ const FollowList = ({
         {/* USER LIST */}
         <div
           id="follow-list-scroll"
-          className="overflow-y-auto flex-1 min-h-0"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         >
           {status === "pending" && (
             <p className="text-center py-10 text-foreground/60">
@@ -176,7 +176,7 @@ const FollowList = ({
               {users.map((person) => (
                 <div
                   key={person.id}
-                  className="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-300/50"
+                  className="flex min-w-0 items-center justify-between gap-2 border-b border-gray-300/50 px-3 py-3 sm:gap-3 sm:px-4"
                 >
                   <Link
                     href={`/${person.username}`}
@@ -186,9 +186,9 @@ const FollowList = ({
                     <ImageComp
                       src={person.img || "general/noAvatar.png"}
                       alt={person.displayName || person.username}
-                      w={48}
-                      h={48}
-                      className="rounded-full object-cover"
+                      w={44}
+                      h={44}
+                      className="h-11 w-11 shrink-0 rounded-full object-cover sm:h-12 sm:w-12"
                     />
 
                     <div className="min-w-0">

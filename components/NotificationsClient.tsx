@@ -205,11 +205,11 @@ const NotificationsClient = ({
   };
 
   return (
-    <div className="p-4">
-      <div className="flex items-center justify-between">
+    <div className="w-full min-w-0 p-3 sm:p-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Notifications</h1>
 
-        <div className="flex items-center gap-3">
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
           {unreadCount > 0 && (
             <>
               <span className="rounded-full bg-blue-500 px-3 py-1 text-xs font-semibold text-white">
@@ -229,7 +229,7 @@ const NotificationsClient = ({
       </div>
 
       {/* Filters */}
-      <div className="mt-4 flex space-x-6 border-b border-gray-300 pb-2 font-semibold">
+      <div className="mt-4 flex items-center gap-6 border-b border-gray-300 pb-2 font-semibold">
         <button
           onClick={() => setActiveTab("all")}
           className={`cursor-pointer ${
@@ -254,7 +254,7 @@ const NotificationsClient = ({
       </div>
 
       {/* Notification list */}
-      <div>
+      <div className="min-w-0">
         {filteredNotifications.length === 0 ? (
           <p className="mt-6 text-sm text-gray-500">
             {activeTab === "unread"
@@ -267,7 +267,7 @@ const NotificationsClient = ({
               key={n.id}
               type="button"
               onClick={() => handleNotificationClick(n)}
-              className={`flex w-full cursor-pointer items-center space-x-3 border-b border-gray-200 p-4 text-left transition hover:bg-foreground/5 ${
+              className={`flex w-full min-w-0 cursor-pointer items-center gap-3 border-b border-gray-200 p-3 text-left transition hover:bg-foreground/5 sm:gap-4 sm:p-4 ${
                 !n.read ? "bg-blue-500/5" : ""
               }`}
             >
@@ -280,10 +280,10 @@ const NotificationsClient = ({
               />
 
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">
+                <p className="min-w-0 wrap-break-word text-sm font-semibold sm:text-base">
                   {n.senderUsername}
 
-                  <span className="ml-2 text-sm font-normal text-gray-400">
+                  <span className="ml-1 font-normal text-gray-400 sm:ml-2 sm:text-sm">
                     {n.type === "like"
                       ? "Liked your post"
                       : n.type === "rePost"
@@ -313,7 +313,7 @@ const NotificationsClient = ({
       {hasMore && (
         <div
           ref={loadMoreRef}
-          className="flex flex-col items-center gap-3 py-6"
+          className="flex w-full flex-col items-center gap-3 px-3 py-6 text-center"
         >
           {isLoadingMore && (
             <p className="text-sm text-gray-500">
@@ -340,7 +340,7 @@ const NotificationsClient = ({
       )}
 
       {!hasMore && notifications.length > 0 && (
-        <p className="py-6 text-center text-sm text-gray-500">
+        <p className="px-3 py-6 text-center text-sm text-gray-500">
           You're all caught up.
         </p>
       )}

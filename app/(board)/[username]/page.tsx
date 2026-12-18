@@ -48,7 +48,7 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
         <div className="relative w-full">
 
           {/* COVER */}
-          <div className="relative w-full h-72 overflow-hidden bg-gray-300">
+          <div className="relative h-40 w-full overflow-hidden bg-gray-300 sm:h-56 md:h-72">
             {user.cover && (
               <div className="absolute inset-0 w-full h-full">
                 <ImageComp
@@ -64,14 +64,14 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
           </div>
 
           {/* AVATAR */}
-          <div className="absolute left-6 -bottom-16 overflow-hidden w-23 h-23  rounded-full bg-gray-300">
+          <div className="absolute -bottom-11 left-4 h-20 w-20 overflow-hidden rounded-full bg-gray-300 sm:-bottom-14 sm:left-6 sm:h-28 sm:w-28">
             <div className="">
               <ImageComp
                 src={user.img || "general/noAvatar.png"}
                 alt="Avatar"
-                w={92}
-                h={92}
-                className="object-cover rounded-full md:w-30 md:h-30"
+                w={112}
+                h={112}
+                className="h-full w-full rounded-full object-cover"
               />
             </div>
           </div>
@@ -79,61 +79,62 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
         </div>
 
         {/* PROFILE CONTENT */}
-        <div className="max-w-4xl px-6 pt-20 pb-6 flex flex-col gap-4">
-
-          {/* NAME + USERNAME */}
-          <div>
-            <div className="flex justify-between">
-              <h1 className="text-xl lg:text-2xl font-bold leading-tight">
+        <div className="flex max-w-4xl flex-col gap-4 px-4 pb-6 pt-16 sm:gap-5 sm:px-6 sm:pt-20">
+          {/* NAME + USERNAME + ACTIONS */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="wrap-break-word text-xl font-bold leading-tight sm:text-2xl">
                 {user.displayName}
               </h1>
-              <div className="flex gap-3 items-center">
-                {userId === user.id ? (
-                  <>
-                    <EditProfile user={user} />
-                    <LogoutButton />
-                  </>
-                ) : (
-                  <>
-                    <ProfileActions
-                      userId={user.id}
-                      username={user.username}
-                      isBlocked={blockStatus.isBlockedByMe}
-                    />
 
-                    {!blockStatus.isBlockedByMe && !blockStatus.hasBlockedMe && (
-                      <>
-                        <MessageButton userId={user.id} />
-                        <FollowButton
-                          userId={user.id}
-                          isFollowed={!!user.following?.length}
-                        />
-                      </>
-                    )}
-                  </>
-                )}
-              </div>
+              <p className="mt-1 break-all text-sm text-foreground/60">
+                @{user.username}
+              </p>
             </div>
-            <p className="text-foreground/60 text-sm">
-              @{user.username}
-            </p>
+
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 sm:gap-3">
+              {userId === user.id ? (
+                <>
+                  <EditProfile user={user} />
+                  <LogoutButton />
+                </>
+              ) : (
+                <>
+                  <ProfileActions
+                    userId={user.id}
+                    username={user.username}
+                    isBlocked={blockStatus.isBlockedByMe}
+                  />
+
+                  {!blockStatus.isBlockedByMe && !blockStatus.hasBlockedMe && (
+                    <>
+                      <MessageButton userId={user.id} />
+                      <FollowButton
+                        userId={user.id}
+                        isFollowed={!!user.following?.length}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+            </div>
           </div>
 
           {/* BIO */}
           {user.bio && (
-            <p className="text-foreground leading-relaxed max-w-xl">
+            <p className="max-w-xl wrap-break-word text-sm leading-relaxed text-foreground sm:text-base">
               {user.bio}
             </p>
           )}
 
           {/* JOB & LOCATION & DATE */}
-            <div className="flex gap-4 text-textGray text-[15px]">
-            {user.location && <div className="flex gap-2 items-center">
-            <MapPin size={20} />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-textGray sm:text-[15px]">
+            {user.location && <div className="flex min-w-0 items-center gap-2">
+            <MapPin size={18} className="shrink-0 sm:h-5 sm:w-5" />
               <span className="">{user.location}</span>
               </div>}
-              <div className="flex gap-2 items-center">
-                <CalendarDays size={20} />
+              <div className="flex min-w-0 items-center gap-2">
+                <CalendarDays size={18} className="shrink-0 sm:h-5 sm:w-5" />
               <span className="">
                 Joined{" "} 
                 {

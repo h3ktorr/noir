@@ -81,7 +81,11 @@ const InfiniteFeed = ({
         className="w-full min-w-0"
       >
         {allPosts.map((post) => (
-          <Post key={post.id} post={post} />
+          <Post
+            key={post.id}
+            post={post}
+            fullWidth={!!userProfileId}
+          />
         ))}
       </InfiniteScroll>
     </div>

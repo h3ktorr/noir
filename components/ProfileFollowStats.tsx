@@ -19,11 +19,11 @@ const ProfileFollowStats = ({
 
   return (
     <>
-      <div className="flex gap-6 text-sm">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm sm:gap-x-8">
         <button
           type="button"
           onClick={() => setActiveList("followers")}
-          className="flex items-center gap-1 hover:opacity-70 transition"
+          className="flex min-h-9 items-center gap-1.5 transition hover:opacity-70"
         >
           <span className="font-semibold">{followersCount}</span>
           <span className="text-foreground/60">Followers</span>
@@ -32,7 +32,7 @@ const ProfileFollowStats = ({
         <button
           type="button"
           onClick={() => setActiveList("following")}
-          className="flex items-center gap-1 hover:opacity-70 transition"
+          className="flex min-h-9 items-center gap-1.5 transition hover:opacity-70"
         >
           <span className="font-semibold">{followingCount}</span>
           <span className="text-foreground/60">Following</span>

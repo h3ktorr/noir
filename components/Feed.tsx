@@ -152,15 +152,18 @@ const Feed = async ({ userProfileId }: { userProfileId?: string }) => {
 
   return (
     <div
-      className="
-        m-auto
-        w-full min-w-0 max-w-full
-        lg:m-0 lg:w-auto lg:max-w-fit
-        lg:border-r border-gray-100
-      "
+      className={
+        userProfileId
+          ? "w-full min-w-0 max-w-full"
+          : "m-auto w-full min-w-0 max-w-full lg:m-0 lg:w-auto lg:max-w-fit lg:border-r border-gray-100"
+      }
     >
       {post.map((post) => (
-        <Post key={post.id} post={post} />
+        <Post
+          key={post.id}
+          post={post}
+          fullWidth={!!userProfileId}
+        />
       ))}
 
       <InfiniteFeed userProfileId={userProfileId} />

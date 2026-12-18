@@ -52,16 +52,19 @@ type PostWithDetails = PostType & {
 const Post = ({
   comment,
   post,
+  fullWidth = false,
 }: {
   comment?: boolean;
   post: PostWithDetails;
+  fullWidth?: boolean;
 }) => {
   const originalPost = post.rePost || post;
 
   return (
     <div
       className={`
-        w-full min-w-0 max-w-150
+        w-full min-w-0
+        ${fullWidth ? "max-w-none" : "max-w-150"}
         self-center 1xl:self-start
         border-b last:border-b-0
         pb-6
