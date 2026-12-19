@@ -126,23 +126,23 @@ const Post = ({
 
         <div className="w-full min-w-0">
           {/* DESKTOP FEED HEADER */}
-          <div className="hidden md:flex justify-between w-full min-w-0 items-center">
-            <div className="flex items-center min-w-0">
+          <div className="hidden md:flex w-full min-w-0 items-center">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
               <Link
                 href={`/${originalPost.user.username}`}
                 className="min-w-0"
               >
-                <p className="ml-8 font-semibold truncate">
+                <p className="ml-8 truncate font-semibold">
                   {originalPost.user.displayName ||
                     originalPost.user.username}
                 </p>
               </Link>
 
-              <p className="ml-4 text-sm text-foreground/70">
+              <p className="shrink-0 text-sm text-foreground/70">
                 @{originalPost.user.username}
               </p>
 
-              <p className="ml-4 text-sm text-foreground/70 whitespace-nowrap">
+              <p className="shrink-0 whitespace-nowrap text-sm text-foreground/70">
                 {format(originalPost.createdAt)}
               </p>
             </div>
@@ -151,7 +151,7 @@ const Post = ({
           {/* FEED BODY */}
           <Link
             href={`/${originalPost.user.username}/status/${originalPost.id}`}
-            className="block min-w-0"
+            className="block min-w-0 mt-4"
           >
             <div
               className={`
@@ -162,7 +162,7 @@ const Post = ({
                 ${comment ? "pt-2" : "pt-6"}
               `}
             >
-              <p className="wrap-break-word whitespace-pre-wrap ml-2 md:ml-0 text-sm sm:text-base min-w-0">
+              <p className="w-full min-w-0 wrap-anywhere whitespace-pre-wrap ml-2 md:ml-0 text-sm sm:text-base">
                 {originalPost.desc}
               </p>
 

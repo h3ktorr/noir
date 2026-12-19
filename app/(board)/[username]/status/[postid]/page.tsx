@@ -165,10 +165,10 @@ const blockedUserIds = blocks.map((block) =>
   if (blockExists) return notFound();
 
   return (
-    <div className="p-4 self-start md:self-center">
+    <div className="w-full min-w-0 p-3 sm:p-4 self-start md:self-center">
       <h1 className="text-2xl font-bold">Post</h1>
       <div className="border-t border-gray-300 mt-4 ">
-        <div className="border-b last:border-b-0 w-150 px-6 md:px-12 pt-6 md:pt-12 pb-6 md:flex 1xl:self-start self-center">
+        <div className="w-full min-w-0 sm:mx-auto max-w-150 border-b last:border-b-0 px-4 sm:px-6 md:px-12 pt-6 md:pt-12 pb-6 md:flex self-center 1xl:self-start">
           <div className="flex items-center md:items-start">
             <ImageComp
               src={post.user.img || "general/noAvatar.png"}
@@ -177,15 +177,22 @@ const blockedUserIds = blocks.map((block) =>
               h={50}
               className={`rounded-full h-fit`}
             />
-            <div className="flex md:hidden justify-between  w-full items-center">
-              <div className="flex">
-                <Link href={`/${post.user.username}`}>
-                  <p className="m-auto ml-8 font-semibold">{post.user.displayName }</p>
-                </Link>
-                <p className="m-auto ml-4 text-sm text-foreground/70">@{post.user.username}</p>
-                <p className="m-auto ml-4 text-sm text-foreground/70">{format(post.createdAt)}</p>
+            <div className="flex min-w-0 flex-1 flex-col justify-center ml-4 md:hidden">
+              <div className="flex min-w-0 items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <Link href={`/${post.user.username}`} className="block min-w-0">
+                    <p className="font-semibold wrap-break-word">
+                      {post.user.displayName || post.user.username}
+                    </p>
+                  </Link>
+                  <p className="text-sm text-foreground/70 truncate">
+                    @{post.user.username}
+                  </p>
+                </div>
+                <p className="shrink-0 whitespace-nowrap text-xs text-foreground/70">
+                  {format(post.createdAt)}
+                </p>
               </div>
-              <Ellipsis size={20} className="hidden md:block text-foreground" />
             </div>
           </div>
             <div className="">
@@ -193,22 +200,30 @@ const blockedUserIds = blocks.map((block) =>
             <div className="hidden md:flex justify-between  w-full items-center ">
               <div className="flex">
                 <Link href={`/${post.user.username}`}>
-                  <p className="m-auto ml-8 font-semibold">{post.user.displayName }</p>
+                  <p className="m-auto ml-8 font-semibold">
+                    {post.user.displayName }
+                  </p>
                 </Link>
-                <p className="m-auto ml-4 text-sm text-foreground/70">@{post.user.username}</p>
-                <p className="m-auto ml-4 text-sm text-foreground/70">{(post.createdAt).toLocaleString()}</p>
+                <p className="m-auto ml-4 text-sm text-foreground/70">
+                  @{post.user.username}
+                </p>
+                <p className="ml-4 shrink-0 whitespace-nowrap text-sm text-foreground/70">
+                  {format(post.createdAt)}
+                </p>
               </div>
-              <Ellipsis size={20} className="hidden md:block text-foreground" />
             </div>
             {/* FEED BODY*/}
-            <div className="md:ml-8 pt-6 flex flex-col gap-4 w-full">
-              <p className="">{post.desc}</p>
+            <div className="md:ml-8 min-w-0 pt-6 flex flex-col gap-4 w-full">
+              <p className="min-w-0 wrap-break-word whitespace-pre-wrap">
+                {post.desc}
+              </p>
               {(post.img && post.img !== null) && <ImageComp
                 src={post.img}
                 alt={post.user.displayName || "User Avatar"}
                 w={600}
                 h={post.imgHeight || 600}
-                className="rounded-2xl h-75 w-75  md:w-100 md:h-100 object-contain" tr={true}
+                className="block w-full max-w-full h-auto max-h-125 rounded-2xl object-contain"
+                tr={true}
               />}
             </div>
             {/* FEED FOOTER*/}

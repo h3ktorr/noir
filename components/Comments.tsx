@@ -4,7 +4,7 @@ import ImageComp from "@/components/ImageComp"
 import {Post as PostType} from "@prisma/client";
 import Post from "./Post";
 import { useUser } from "@clerk/nextjs";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { addComment } from "@/action";
 
 type CommentWithDetails = PostType & {
@@ -34,9 +34,24 @@ const Comments = ({ comments, postId, username }: { comments: CommentWithDetails
 
   const [state, formAction, isPending] = useActionState(addComment, {success: false, error: false})
 
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  useEffect(() => {
+    if (state.success) {
+      setShowSuccess(true);
+
+      const timer = setTimeout(() => {
+        setShowSuccess(false);
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [state.success]);
+
   return (
-    <div className="ml-4 md:ml-0 mt-4 w-1/2 md:w-full">
-     {isLoaded && isSignedIn && user && <form action={formAction} className="p-4">
+    <div className="mx-auto mt-2 sm:mt-4 w-full min-w-0 max-w-150">
+     {isLoaded && isSignedIn && user && 
+     <form action={formAction} className="w-full min-w-0 p-3 sm:p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden shrink-0">
             <ImageComp
@@ -85,7 +100,7 @@ const Comments = ({ comments, postId, username }: { comments: CommentWithDetails
         </span>
       )}
 
-      {state.success && (
+      {showSuccess && (
         <span className="text-green-500 p-4">
           Reply posted successfully!
         </span>
