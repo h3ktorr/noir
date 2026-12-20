@@ -22,7 +22,7 @@ export default function Home() {
           <TechnologyNews />
           <WorldBusiness />
           <CryptoMarket />
-          <DeveloperSpotlight />
+          {/* <DeveloperSpotlight /> */}
           <TodaysInspiration />
         </>
       }

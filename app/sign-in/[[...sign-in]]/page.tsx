@@ -235,8 +235,8 @@ const [isResettingPassword, setIsResettingPassword] = useState(false)
 
   if (isForgotPassword) {
     return (
-      <div className="fixed z-50 top-0 w-screen bg-background h-screen flex justify-center items-center overflow-auto">
-        <div className="bg-foreground m-auto w-3/4 md:w-[50vw] p-4 sm:px-12 rounded-2xl flex flex-col items-center text-background py-12">
+      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-background p-3 sm:p-6">
+        <div className="my-auto flex w-full max-w-xl flex-col items-center rounded-2xl bg-foreground px-4 py-8 text-background sm:px-8 md:px-12">
 
           <h3 className="text-2xl font-bold">
             Reset Your Password
@@ -253,7 +253,7 @@ const [isResettingPassword, setIsResettingPassword] = useState(false)
           {!resetCodeSent && (
             <form
               onSubmit={handleSendResetCode}
-              className="flex flex-col mt-6 gap-3 w-full px-8"
+              className="mt-6 flex w-full max-w-md flex-col gap-3"
             >
               <label className="text-sm font-medium">
                 Email Address
@@ -288,7 +288,7 @@ const [isResettingPassword, setIsResettingPassword] = useState(false)
           {resetCodeSent && !resetCodeVerified && (
             <form
               onSubmit={handleVerifyResetCode}
-              className="flex flex-col mt-6 gap-3 w-full px-8"
+              className="mt-6 flex w-full max-w-md flex-col gap-3"
             >
               <label className="text-sm font-medium">
                 Verification Code
@@ -323,7 +323,7 @@ const [isResettingPassword, setIsResettingPassword] = useState(false)
           {resetCodeVerified && (
             <form
               onSubmit={handleResetPassword}
-              className="flex flex-col mt-6 gap-3 w-full px-8"
+              className="mt-6 flex w-full max-w-md flex-col gap-3"
             >
               <label className="text-sm font-medium">
                 New Password
@@ -407,11 +407,11 @@ const [isResettingPassword, setIsResettingPassword] = useState(false)
   console.log(errors)
 
   return (
-    <div className="fixed z-50 top-0 self-end w-screen bg-background overflow-auto h-screen flex justify-center items-center">
-      <div className="bg-foreground m-auto w-3/4 md:w-[50vw] p-4 sm:px-12 h-10/12 overflow-scroll rounded-2xl flex flex-col items-center text-background pt-12">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-background p-3 sm:p-6">
+      <div className="my-auto flex w-full max-w-xl flex-col items-center rounded-2xl bg-foreground px-4 py-8 text-background sm:px-8 md:px-12">
         <h3 className="text-2xl font-bold">Sign In to Noir</h3>
         <p className="mt-2">Welcome back! Please enter your details.</p>
-        <form onSubmit={handleSubmit} className="flex flex-col mt-6 gap-3 w-full px-8">
+        <form onSubmit={handleSubmit} className="mt-6 flex w-full max-w-md flex-col gap-3">
           <label htmlFor="email" className="text-sm font-medium">
             Email Address
           </label>
@@ -473,8 +473,10 @@ const [isResettingPassword, setIsResettingPassword] = useState(false)
             )}
           </button>
         </form>
-      {/* Required for sign-up flows. Clerk's bot sign-up protection is enabled by default. */}
-      <div id="clerk-captcha" className='mt-3' />
+      
+        <div className="mt-3 flex w-full justify-center">
+          <div id="clerk-captcha" />
+        </div>
         {/* Divider */}
         <div className="w-full flex items-center gap-4 my-6 px-8">
           <div className="h-px bg-gray-300 grow"></div>

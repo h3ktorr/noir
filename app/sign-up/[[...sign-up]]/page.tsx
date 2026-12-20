@@ -234,11 +234,11 @@ export default function Page() {
   // STEP 3: verification screen
   if (verifying) {
     return (
-      <div className="fixed z-50 top-0 w-screen h-screen flex justify-center items-center bg-background">
-        <div className="bg-foreground w-3/4 md:w-[50vw] p-8 rounded-2xl text-background flex flex-col items-center">
+      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-background p-3 sm:p-6">
+        <div className="my-auto flex w-full max-w-xl flex-col items-center rounded-2xl bg-foreground px-4 py-8 text-background sm:px-8 md:px-12">
           <h3 className="text-2xl font-bold">Verify your email</h3>
 
-          <form onSubmit={handleVerify} className="w-full mt-6 flex flex-col gap-3 px-8">
+          <form onSubmit={handleVerify} className="mt-6 flex w-full max-w-md flex-col gap-3">
             <label className="text-sm font-medium">Verification Code</label>
 
             <input
@@ -283,14 +283,13 @@ export default function Page() {
 
   // STEP 4: signup form (your original UI preserved)
   return (
-    <div className="fixed z-50 top-0 w-screen bg-background overflow-auto h-screen flex justify-center items-center">
-      <div className="bg-foreground m-auto w-3/4 md:w-[50vw] p-4 sm:px-12 h-10/12 overflow-scroll rounded-2xl flex flex-col items-center text-background pt-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-background p-3 sm:p-6">
+      <div className="my-auto flex w-full max-w-xl flex-col items-center rounded-2xl bg-foreground px-4 py-8 text-background sm:px-8 md:px-12">
 
         <h3 className="text-2xl font-bold">Sign Up for Noir</h3>
         <p className="mt-2">Welcome! Please enter your details.</p>
 
-        <form onSubmit={handleSubmit} className="flex flex-col mt-6 gap-3 w-full px-8">
-
+        <form onSubmit={handleSubmit} className="mt-6 flex w-full max-w-md flex-col gap-3">
           <label className="text-sm font-medium">First Name</label>
           <input
             type="text"
@@ -357,7 +356,9 @@ export default function Page() {
         </form>
 
         {/* CAPTCHA */}
-        <div id="clerk-captcha" className="mt-3 w-full" />
+        <div className="mt-3 flex w-full justify-center">
+          <div id="clerk-captcha" />
+        </div>
 
         {/* Divider */}
         <div className="w-full flex items-center gap-4 my-4 px-8">
@@ -366,7 +367,7 @@ export default function Page() {
           <div className="h-px bg-gray-300 grow"></div>
         </div>
 
-        {/* Google button (keep as-is, just wire later) */}
+        {/* Google button */}
         <button
           type="button"
           onClick={signUpWithGoogle}

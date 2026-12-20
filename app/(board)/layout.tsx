@@ -1,6 +1,6 @@
 import Sidebar from "@/components/Sidebar";
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import BoardFooter from "@/components/BoardFooter";
 import CreatePost from "@/components/CreatePost";
 
 export default function BoardLayout({
@@ -31,7 +31,7 @@ export default function BoardLayout({
           {children}
         </div>
 
-        <Footer />
+        <BoardFooter />
       </main>
 
       <CreatePost />

@@ -28,7 +28,21 @@ const page = () => {
     }
   };  
 
-  const previewUrl = media ? URL.createObjectURL(media) : null;
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!media) {
+      setPreviewUrl(null);
+      return;
+    }
+
+    const url = URL.createObjectURL(media);
+    setPreviewUrl(url);
+
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [media]);
 
   useEffect(() => {
     if (isCreatePostOpen) {
@@ -42,18 +56,28 @@ const page = () => {
   }, [isCreatePostOpen]);
 
   return (
-    <div ref={createPostRef} onClick={handleCreatePostClose} className={isCreatePostOpen ? "fixed z-50 top-0 self-end w-screen bg-black/50 opacity-100 overflow-auto translate-x-0 transition-all duration-500 ease-in h-screen flex justify-center items-center" : "fixed z-50 top-0 self-end w-screen bg-black/50 opacity-0 overflow-hidden -translate-x-full transition-all duration-500 ease-in h-screen flex justify-center items-center"}>
-      <div className="bg-foreground m-auto w-[70vw] p-4 sm:px-12 h-10/12 overflow-scroll rounded-2xl flex flex-col text-background">
-        <div className="p-4 flex justify-between">
+    <div ref={createPostRef} 
+      onClick={handleCreatePostClose} 
+      className={
+        isCreatePostOpen
+          ? "fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-3 opacity-100 transition-all duration-500 ease-in sm:p-6"
+          : "fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/50 p-3 opacity-0 -translate-x-full transition-all duration-500 ease-in"
+      }>
+      <div className="my-auto flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-y-auto rounded-2xl bg-foreground p-3 text-background sm:p-6 md:p-8">
+        <div className="flex items-center justify-between border-b border-background/10 px-2 py-3 sm:px-3">
           <h3 className="text-xl font-bold">Create Post</h3>
-          <X size={20} onClick={closeCreatePost}/>
+          <X
+            size={20}
+            onClick={closeCreatePost}
+            className="cursor-pointer rounded-full transition hover:bg-background/10"
+          />
         </div>
-        <form action={formAction} className="sm:flex p-4 sm:gap-6">
+        <form action={formAction} className="flex min-w-0 flex-col gap-4 p-2 sm:flex-row sm:gap-5 sm:p-3">
           <ImageComp src="assets/profile-3.jpg" alt="profile" w={48} h={48} className="w-12 h-12 rounded-full mb-4 hidden sm:block"/>
-          <div className="w-full flex flex-col">
-            <textarea rows={5} name="desc" className="w-full p-2 rounded-lg text-background border border-background resize-none" placeholder="What's on your mind?"></textarea>
+          <div className="flex min-w-0 w-full flex-col">
+            <textarea rows={5} name="desc" className="w-full min-w-0 resize-none rounded-lg border border-background/30 bg-transparent p-3 text-background outline-none transition focus:border-primary" placeholder="What's on your mind?"></textarea>
             {
-              media?.type.includes("image") && previewUrl && <div className="relative rounded overflow-hidden mt-4 w-40 h-40">
+              media?.type.includes("image") && previewUrl && <div className="relative mt-4 h-40 w-full max-w-60 overflow-hidden rounded-lg">
                 <ImageComp 
                   src={previewUrl}
                   alt=""
@@ -65,8 +89,8 @@ const page = () => {
               </div>
             }
             {
-              media?.type.includes("video") && previewUrl && <div className="w-40 h-fit relative rounded overflow-hidden mt-4">
-                <video src={previewUrl} controls className=" object-cover"/>
+              media?.type.includes("video") && previewUrl && <div className="relative mt-4 w-full max-w-60 overflow-hidden rounded-lg">
+                <video src={previewUrl} controls className="block h-auto max-h-60 w-full object-contain"/>
                 <X size={18} onClick={() => setMedia(null)} className="absolute top-1 right-1 cursor-pointer bg-black/50 rounded-full p-1 text-white"/>
               </div>
             }
