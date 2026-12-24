@@ -4,8 +4,8 @@ import { Server } from "socket.io";
 import { verifyToken } from "@clerk/backend";
 
 const dev = process.env.NODE_ENV !== "production";
-const hostname = "localhost";
-const port = 3300;
+const hostname = "0.0.0.0";
+const port = Number(process.env.PORT) || 3300;
 
 const app = next({ dev, hostname, port });
 const handler = app.getRequestHandler();
@@ -99,7 +99,7 @@ app.prepare().then(async () => {
       const verifiedToken = await verifyToken(token, {
         secretKey,
         authorizedParties: [
-          "http://localhost:3300",
+          ...(dev ? ["http://localhost:3300"] : []),
           ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : []),
         ],
       });
@@ -326,7 +326,7 @@ app.prepare().then(async () => {
       console.error(err);
       process.exit(1);
     })
-    .listen(port, () => {
+    .listen(port, hostname, () => {
       console.log(`> Ready on http://${hostname}:${port}`);
     });
 });
