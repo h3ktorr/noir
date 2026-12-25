@@ -142,24 +142,27 @@ export default function Page() {
   }, [signUp])
 
   return (
-    <div className="fixed z-50 top-0 self-end w-screen bg-background overflow-auto h-screen flex justify-center items-center">
-      <div className="bg-foreground m-auto w-3/4 md:w-[50vw] p-4 sm:px-12 h-10/12 overflow-scroll rounded-2xl flex flex-col items-center text-background pt-12">
-        <h1 className="text-2xl font-bold">Complete your account</h1>
-        <p className="mt-2 text-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-background p-3 sm:p-6">
+      <div className="my-auto flex w-full max-w-xl flex-col items-center rounded-2xl bg-foreground px-4 py-8 text-background sm:px-8 md:px-12">
+        <h1 className="text-center text-xl font-bold sm:text-2xl">
+          Complete your account
+        </h1>
+        <p className="mt-2 max-w-md text-center text-sm leading-relaxed text-background/70 sm:text-base">
           Complete the remaining details to finish creating your account.
         </p>
-        <form action={handleSubmit} className="flex flex-col gap-4">
-
+        <form action={handleSubmit} className="mt-6 flex w-full max-w-md flex-col gap-4">
           {signUp.missingFields.includes('first_name') && (
             <div>
-              <label htmlFor="firstName">First name</label>
+              <label htmlFor="firstName" className="text-sm font-medium">
+                First name
+              </label>
               <input
                 id="firstName"
                 name="firstName"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 required
-                className="w-full"
+                className="mt-1 w-full rounded-lg border border-background/30 bg-transparent px-3 py-2.5 text-background outline-none transition focus:border-primary"
               />
               {errors.fields.firstName && (
                 <p className="text-sm text-red-500">
@@ -171,14 +174,16 @@ export default function Page() {
 
           {signUp.missingFields.includes('last_name') && (
             <div>
-              <label htmlFor="lastName">Last name</label>
+              <label htmlFor="lastName" className="text-sm font-medium">
+                Last name
+              </label>
               <input
                 id="lastName"
                 name="lastName"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 required
-                className="w-full"
+                className="mt-1 w-full rounded-lg border border-background/30 bg-transparent px-3 py-2.5 text-background outline-none transition focus:border-primary"
               />
               {errors.fields.lastName && (
                 <p className="text-sm text-red-500">
@@ -190,14 +195,16 @@ export default function Page() {
 
           {signUp.missingFields.includes('username') && (
             <div>
-              <label htmlFor="username">Username</label>
+              <label htmlFor="username" className="text-sm font-medium">
+                Username
+              </label>
               <input
                 id="username"
                 name="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
-                className="w-full"
+                className="mt-1 w-full rounded-lg border border-background/30 bg-transparent px-3 py-2.5 text-background outline-none transition focus:border-primary"
               />
               {errors.fields.username && (
                 <p className="text-sm text-red-500">
@@ -209,7 +216,9 @@ export default function Page() {
 
           {signUp.missingFields.includes('password') && (
             <div>
-              <label htmlFor="password">Password</label>
+              <label htmlFor="password" className="text-sm font-medium">
+                Password
+              </label>
               <input
                 id="password"
                 name="password"
@@ -217,7 +226,7 @@ export default function Page() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full"
+                className="mt-1 w-full rounded-lg border border-background/30 bg-transparent px-3 py-2.5 text-background outline-none transition focus:border-primary"
               />
               {errors.fields.password && (
                 <p className="text-sm text-red-500">
@@ -236,13 +245,16 @@ export default function Page() {
           <button
             type="submit"
             disabled={isLoading || fetchStatus === 'fetching'}
+            className="mt-2 w-full rounded-lg bg-background px-4 py-3 font-semibold text-foreground transition hover:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading || fetchStatus === 'fetching'
               ? 'Completing signup...'
               : 'Continue'}
           </button>
         </form>
-        <div id="clerk-captcha" />
+        <div className="mt-3 flex w-full justify-center">
+          <div id="clerk-captcha" />
+        </div>
       </div>
     </div>
   )

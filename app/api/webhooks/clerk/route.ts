@@ -49,18 +49,18 @@ async function lockClerkUserState(
   userId: string,
 ): Promise<boolean> {
   // Create the state record if it doesn't exist.
-  // If it already exists, acquire a lock on that row.
+  // If it already exists, leave the existing record unchanged.
   await tx.$executeRaw`
-    INSERT INTO ClerkUserSyncState (userId, deleted, updatedAt)
+    INSERT INTO "ClerkUserSyncState" ("userId", "deleted", "updatedAt")
     VALUES (${userId}, false, CURRENT_TIMESTAMP(3))
-    ON DUPLICATE KEY UPDATE userId = VALUES(userId)
+    ON CONFLICT ("userId") DO NOTHING
   `;
 
   // Lock the row until the transaction completes.
   const states = await tx.$queryRaw<{ deleted: boolean }[]>`
-    SELECT deleted
-    FROM ClerkUserSyncState
-    WHERE userId = ${userId}
+    SELECT "deleted"
+    FROM "ClerkUserSyncState"
+    WHERE "userId" = ${userId}
     FOR UPDATE
   `;
 
