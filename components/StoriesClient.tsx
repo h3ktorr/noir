@@ -176,7 +176,7 @@ export default function StoriesClient({ users }: StoriesClientProps) {
                   aria-label={`Visit ${profile.username}'s profile`}
                 >
                   <ImageComp
-                    src={profile.img || "/default-avatar.png"}
+                    src={profile.img || "/no-avatar.png"}
                     alt={`${profile.username}'s profile picture`}
                     w={65}
                     h={65}

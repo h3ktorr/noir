@@ -32,6 +32,7 @@ import EmojiPicker from "./EmojiPicker";
 import { addGroupMembers } from "@/actions/addGroupMembers";
 import { removeGroupMember } from "@/actions/removeGroupMember";
 import { updateGroupDetails } from "@/actions/updateGroupDetails";
+import Link from "next/link";
 
 type Conversation = NonNullable<
   Awaited<ReturnType<typeof getConversation>>
@@ -1263,7 +1264,13 @@ const SingleMessage = ({
           />
 
           <div className="min-w-0">
-            <p className="truncate font-medium">{name}</p>
+            <p className="truncate font-medium">
+              {!conversation.isGroup && otherParticipant?.username ? (
+                <Link href={`/${otherParticipant.username}`}>{name}</Link>
+              ) : (
+                <span>{name}</span>
+              )}
+            </p>
 
             {!conversation.isGroup && otherParticipant && (
               <p className="text-xs text-foreground/60">

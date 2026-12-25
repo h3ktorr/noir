@@ -3,15 +3,7 @@
 
 import { useState } from "react";
 import { Smile } from "lucide-react";
-
-const emojis = [
-  "😀", "😃", "😄", "😁", "😂", "🤣",
-  "😊", "😍", "🥰", "😘", "😉", "😎",
-  "🥳", "😭", "😢", "😡", "🤔", "🤗",
-  "❤️", "💕", "💖", "💯", "🔥", "✨",
-  "👍", "👎", "👏", "🙌", "🙏", "💪",
-  "🎉", "🎂", "🌹", "☀️", "🌙", "💐",
-];
+import Picker from "emoji-picker-react";
 
 const EmojiPicker = ({
   onSelect,
@@ -22,8 +14,8 @@ const EmojiPicker = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleSelect = (emoji: string) => {
-    onSelect(emoji);
+  const handleSelect = (emojiData: { emoji: string }) => {
+    onSelect(emojiData.emoji);
     setIsOpen(false);
   };
 
@@ -41,33 +33,17 @@ const EmojiPicker = ({
         <Smile size={22} />
       </button>
 
-      {isOpen && (
-        <div className="absolute bottom-full left-0 z-30 mb-3 w-64 rounded-xl border border-foreground/20 bg-background p-3 shadow-xl">
-          <div className="mb-2 flex items-center justify-between">
-            <p className="text-sm font-semibold">Choose an emoji</p>
-
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="text-xs text-foreground/60 hover:text-foreground"
-            >
-              Close
-            </button>
-          </div>
-
-          <div className="grid grid-cols-6 gap-1">
-            {emojis.map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                onClick={() => handleSelect(emoji)}
-                className="h-9 w-9 rounded-lg text-xl transition-colors hover:bg-foreground/10"
-                aria-label={`Insert ${emoji}`}
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
+      {isOpen && !disabled && (
+        <div className="absolute bottom-full left-0 z-50 mb-3">
+          <Picker
+            onEmojiClick={handleSelect}
+            width={320}
+            height={400}
+            lazyLoadEmojis
+            emojiStyle="native"
+            previewConfig={{ showPreview: false }}
+            searchPlaceholder="Search emojis..."
+          />
         </div>
       )}
     </div>

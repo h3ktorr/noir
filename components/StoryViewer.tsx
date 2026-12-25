@@ -405,7 +405,7 @@ export default function StoryViewer({
                     className="flex items-center gap-3 min-w-0"
                   >
                     <ImageComp
-                      src={view.viewer.img || "/default-avatar.png"}
+                      src={view.viewer.img || "/no-avatar.png"}
                       alt={`${view.viewer.username}'s profile picture`}
                       w={44}
                       h={44}
