@@ -1,3 +1,4 @@
+
 import Sidebar from "@/components/Sidebar";
 import Navbar from "@/components/Navbar";
 import BoardFooter from "@/components/BoardFooter";
@@ -5,10 +6,8 @@ import CreatePost from "@/components/CreatePost";
 
 export default function BoardLayout({
   children,
-  modal,
 }: Readonly<{
   children: React.ReactNode;
-  modal?: React.ReactNode;
 }>) {
   return (
     <div className="min-h-dvh">

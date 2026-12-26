@@ -1,8 +1,9 @@
 
-import Feed from "@/components/Feed"
+import Feed from "@/components/Feed";
 import { MapPin, CalendarDays } from "lucide-react";
 import ImageComp from "@/components/ImageComp";
 import LogoutButton from "@/components/LogoutButton";
+import ProfileAvatar from "@/components/ProfileAvatar";
 import prisma from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
@@ -12,8 +13,9 @@ import ProfileActions from "@/components/ProfileActions";
 import { getBlockStatus } from "@/action";
 import ProfileFollowStats from "@/components/ProfileFollowStats";
 import MessageButton from "@/components/MessageButton";
+import { getStories } from "@/actions/getStories";
 
-const page = async ({params}:{params: Promise< {username: string} >}) => {
+const page = async ({ params }: { params: Promise<{ username: string }> }) => {
   const { username } = await params;
 
   const { userId } = await auth();
@@ -24,47 +26,56 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
       _count: {
         select: {
           followers: true,
-          following: true
-        }
+          following: true,
+        },
       },
-      following: userId ? {
-        where: {
-          followerId: userId
-        }
-      } : undefined,
-    }
+      following: userId
+        ? {
+            where: {
+              followerId: userId,
+            },
+          }
+        : undefined,
+    },
   });
 
   if (!user) return notFound();
 
   const isOwnProfile = userId === user.id;
 
-  const blockStatus = userId && !isOwnProfile
-    ? await getBlockStatus(user.id)
-    : { isBlockedByMe: false, hasBlockedMe: false };
+  const blockStatus =
+    userId && !isOwnProfile
+      ? await getBlockStatus(user.id)
+      : { isBlockedByMe: false, hasBlockedMe: false };
 
   // Check whether the profile owner also follows the current user.
-  const isFollowedByUser = userId && !isOwnProfile
-    ? !!(await prisma.follow.findFirst({
-        where: {
-          followerId: user.id,
-          followingId: userId,
-        },
-        select: { id: true },
-      }))
-    : false;
+  const isFollowedByUser =
+    userId && !isOwnProfile
+      ? !!(await prisma.follow.findFirst({
+          where: {
+            followerId: user.id,
+            followingId: userId,
+          },
+          select: { id: true },
+        }))
+      : false;
 
   const isMutualFollow =
-    !!userId &&
-    !!user.following?.length &&
-    isFollowedByUser;
+    !!userId && !!user.following?.length && isFollowedByUser;
+
+  // Fetch stories only when the profile is accessible.
+  const stories =
+    userId &&
+    !blockStatus.isBlockedByMe &&
+    !blockStatus.hasBlockedMe
+      ? await getStories()
+      : [];
 
   return (
     <div className="w-full min-w-0">
       <div className="w-full border-b border-gray-300 mb-6">
         {/* COVER + AVATAR */}
         <div className="relative w-full">
-
           {/* COVER */}
           <div className="relative h-40 w-full overflow-hidden bg-gray-300 sm:h-56 md:h-72">
             {user.cover && (
@@ -82,18 +93,12 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
           </div>
 
           {/* AVATAR */}
-          <div className="absolute -bottom-11 left-4 h-20 w-20 overflow-hidden rounded-full bg-gray-300 sm:-bottom-14 sm:left-6 sm:h-28 sm:w-28">
-            <div className="">
-              <ImageComp
-                src={user.img || "general/noAvatar.png"}
-                alt="Avatar"
-                w={112}
-                h={112}
-                className="h-full w-full rounded-full object-cover"
-              />
-            </div>
-          </div>
-
+          <ProfileAvatar
+            users={stories}
+            profileUserId={user.id}
+            image={user.img || "general/noAvatar.png"}
+            displayName={user.displayName}
+          />
         </div>
 
         {/* PROFILE CONTENT */}
@@ -124,18 +129,19 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
                     isBlocked={blockStatus.isBlockedByMe}
                   />
 
-                  {!blockStatus.isBlockedByMe && !blockStatus.hasBlockedMe && (
-                    <>
-                      {isMutualFollow && (
-                        <MessageButton userId={user.id} />
-                      )}
+                  {!blockStatus.isBlockedByMe &&
+                    !blockStatus.hasBlockedMe && (
+                      <>
+                        {isMutualFollow && (
+                          <MessageButton userId={user.id} />
+                        )}
 
-                      <FollowButton
-                        userId={user.id}
-                        isFollowed={!!user.following?.length}
-                      />
-                    </>
-                  )}
+                        <FollowButton
+                          userId={user.id}
+                          isFollowed={!!user.following?.length}
+                        />
+                      </>
+                    )}
                 </>
               )}
             </div>
@@ -175,7 +181,6 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
             followersCount={user._count.following}
             followingCount={user._count.followers}
           />
-
         </div>
       </div>
 
@@ -188,11 +193,9 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
         </div>
       )}
 
-      {!blockStatus.hasBlockedMe && (
-        <Feed userProfileId={user.id} />
-      )}
+      {!blockStatus.hasBlockedMe && <Feed userProfileId={user.id} />}
     </div>
-  )
-}
+  );
+};
 
 export default page;

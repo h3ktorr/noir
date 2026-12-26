@@ -17,6 +17,7 @@ type StoryViewerProps = {
   initialStoryIndex: number;
   onClose: () => void;
   onStoryViewed: (storyId: number) => void;
+  singleUserOnly?: boolean;
 };
 
 const IMAGE_DURATION = 5000;
@@ -41,6 +42,7 @@ export default function StoryViewer({
   initialStoryIndex,
   onClose,
   onStoryViewed,
+  singleUserOnly = false,
 }: StoryViewerProps) {
   const [userIndex, setUserIndex] = useState(initialUserIndex);
   const [storyIndex, setStoryIndex] = useState(initialStoryIndex);
@@ -135,6 +137,12 @@ export default function StoryViewer({
       return;
     }
 
+    // Profile viewers must not continue to another user's stories.
+    if (singleUserOnly) {
+      onClose();
+      return;
+    }
+
     if (userIndex < users.length - 1) {
       setUserIndex((index) => index + 1);
       setStoryIndex(0);
@@ -142,7 +150,14 @@ export default function StoryViewer({
     }
 
     onClose();
-  }, [currentUser, storyIndex, userIndex, users.length, onClose]);
+  }, [
+    currentUser,
+    storyIndex,
+    userIndex,
+    users.length,
+    onClose,
+    singleUserOnly,
+  ]);
 
   const previousStory = useCallback(() => {
     if (storyIndex > 0) {
@@ -150,13 +165,14 @@ export default function StoryViewer({
       return;
     }
 
+    if (singleUserOnly) return;
+
     if (userIndex > 0) {
       const previousUser = users[userIndex - 1];
-
       setUserIndex((index) => index - 1);
       setStoryIndex(previousUser.stories.length - 1);
     }
-  }, [storyIndex, userIndex, users]);
+  }, [storyIndex, userIndex, users, singleUserOnly]);
 
   // Automatically advance image stories after five seconds.
   useEffect(() => {
