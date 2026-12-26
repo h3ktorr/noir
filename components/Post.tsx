@@ -1,5 +1,5 @@
 
-import { Repeat } from "lucide-react";
+import { Repeat, MapPin } from "lucide-react";
 import ImageComp from "./ImageComp";
 import Link from "next/link";
 import { Post as PostType } from "@prisma/client";
@@ -59,6 +59,16 @@ const Post = ({
   fullWidth?: boolean;
 }) => {
   const originalPost = post.rePost || post;
+
+  const hasLocation =
+    originalPost.locationName &&
+    originalPost.locationAddress;
+
+  const mapUrl =
+    originalPost.locationLatitude !== null &&
+    originalPost.locationLongitude !== null
+      ? `https://www.google.com/maps?q=${originalPost.locationLatitude},${originalPost.locationLongitude}`
+      : null;
 
   return (
     <div
@@ -151,7 +161,7 @@ const Post = ({
           {/* FEED BODY */}
           <Link
             href={`/${originalPost.user.username}/status/${originalPost.id}`}
-            className="block min-w-0 mt-4"
+            className="block min-w-0"
           >
             <div
               className={`
@@ -159,7 +169,7 @@ const Post = ({
                 flex flex-col gap-4
                 w-full min-w-0
                 justify-start
-                ${comment ? "pt-2" : "pt-6"}
+                ${comment ? "pt-2" : "pt-4"}
               `}
             >
               <p className="w-full min-w-0 wrap-anywhere whitespace-pre-wrap ml-2 md:ml-0 text-sm sm:text-base">
@@ -185,6 +195,45 @@ const Post = ({
               )}
             </div>
           </Link>
+
+          {/* POST LOCATION */}
+          {hasLocation && (
+            <div className="md:ml-8 mt-3 ml-2">
+              {mapUrl ? (
+                <a
+                  href={mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 min-w-0 text-sm text-foreground/70 hover:text-primary transition-colors"
+                >
+                  <MapPin
+                    size={16}
+                    className="shrink-0 text-primary"
+                  />
+
+                  <span className="min-w-0">
+                    <span className="font-medium text-foreground">
+                      {originalPost.locationName}
+                    </span>
+
+                    <span className="ml-1">
+                      · {originalPost.locationAddress}
+                    </span>
+                  </span>
+                </a>
+              ) : (
+                <div className="inline-flex items-center gap-2 text-sm text-foreground/70">
+                  <MapPin
+                    size={16}
+                    className="shrink-0 text-primary"
+                  />
+                  <span>
+                    {originalPost.locationName} · {originalPost.locationAddress}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* FEED FOOTER */}
           <PostInteractions

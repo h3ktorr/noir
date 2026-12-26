@@ -1,3 +1,4 @@
+
 import Feed from "@/components/Feed"
 import { MapPin, CalendarDays } from "lucide-react";
 import ImageComp from "@/components/ImageComp";
@@ -13,11 +14,12 @@ import ProfileFollowStats from "@/components/ProfileFollowStats";
 import MessageButton from "@/components/MessageButton";
 
 const page = async ({params}:{params: Promise< {username: string} >}) => {
-    const { username } = await params;
+  const { username } = await params;
 
   const { userId } = await auth();
+
   const user = await prisma.user.findUnique({
-    where: {username: username},
+    where: { username },
     include: {
       _count: {
         select: {
@@ -31,15 +33,31 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
         }
       } : undefined,
     }
-  })
+  });
 
-  if(!user) return notFound()
+  if (!user) return notFound();
 
   const isOwnProfile = userId === user.id;
 
   const blockStatus = userId && !isOwnProfile
     ? await getBlockStatus(user.id)
     : { isBlockedByMe: false, hasBlockedMe: false };
+
+  // Check whether the profile owner also follows the current user.
+  const isFollowedByUser = userId && !isOwnProfile
+    ? !!(await prisma.follow.findFirst({
+        where: {
+          followerId: user.id,
+          followingId: userId,
+        },
+        select: { id: true },
+      }))
+    : false;
+
+  const isMutualFollow =
+    !!userId &&
+    !!user.following?.length &&
+    isFollowedByUser;
 
   return (
     <div className="w-full min-w-0">
@@ -108,7 +126,10 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
 
                   {!blockStatus.isBlockedByMe && !blockStatus.hasBlockedMe && (
                     <>
-                      <MessageButton userId={user.id} />
+                      {isMutualFollow && (
+                        <MessageButton userId={user.id} />
+                      )}
+
                       <FollowButton
                         userId={user.id}
                         isFollowed={!!user.following?.length}
@@ -128,25 +149,25 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
           )}
 
           {/* JOB & LOCATION & DATE */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-textGray sm:text-[15px]">
-            {user.location && <div className="flex min-w-0 items-center gap-2">
-            <MapPin size={18} className="shrink-0 sm:h-5 sm:w-5" />
-              <span className="">{user.location}</span>
-              </div>}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-textGray sm:text-[15px]">
+            {user.location && (
               <div className="flex min-w-0 items-center gap-2">
-                <CalendarDays size={18} className="shrink-0 sm:h-5 sm:w-5" />
-              <span className="">
-                Joined{" "} 
-                {
-                  new Date ( 
-                    user.createdAt.toString()).toLocaleDateString(
-                      "en-Us",
-                      { month: "long", year: "numeric" }
-                    )
-                    }
-              </span>
+                <MapPin size={18} className="shrink-0 sm:h-5 sm:w-5" />
+                <span>{user.location}</span>
               </div>
+            )}
+
+            <div className="flex min-w-0 items-center gap-2">
+              <CalendarDays size={18} className="shrink-0 sm:h-5 sm:w-5" />
+              <span>
+                Joined{" "}
+                {new Date(user.createdAt.toString()).toLocaleDateString(
+                  "en-Us",
+                  { month: "long", year: "numeric" }
+                )}
+              </span>
             </div>
+          </div>
 
           {/* FOLLOW STATS */}
           <ProfileFollowStats
@@ -157,6 +178,7 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
 
         </div>
       </div>
+
       {blockStatus.hasBlockedMe && (
         <div className="mx-auto max-w-xl px-6 py-12 text-center">
           <h2 className="text-xl font-semibold">Profile unavailable</h2>
@@ -173,4 +195,4 @@ const page = async ({params}:{params: Promise< {username: string} >}) => {
   )
 }
 
-export default page
+export default page;

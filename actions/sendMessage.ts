@@ -95,6 +95,48 @@ export async function sendMessage(
     return { success: false, error: "Conversation not found" };
   }
 
+  // Direct conversations require mutual following.
+  // Group conversations are exempt from this restriction.
+  if (!conversation.isGroup) {
+    const otherParticipantIds = conversation.participants
+      .map((participant) => participant.userId)
+      .filter((participantId) => participantId !== userId);
+
+    if (otherParticipantIds.length !== 1) {
+      return {
+        success: false,
+        error: "Messaging is unavailable",
+      };
+    }
+
+    const recipientId = otherParticipantIds[0];
+
+    const [currentUserFollowsRecipient, recipientFollowsCurrentUser] =
+      await Promise.all([
+        prisma.follow.findFirst({
+          where: {
+            followerId: userId,
+            followingId: recipientId,
+          },
+          select: { id: true },
+        }),
+        prisma.follow.findFirst({
+          where: {
+            followerId: recipientId,
+            followingId: userId,
+          },
+          select: { id: true },
+        }),
+      ]);
+
+    if (!currentUserFollowsRecipient || !recipientFollowsCurrentUser) {
+      return {
+        success: false,
+        error: "You can only send messages when you follow each other.",
+      };
+    }
+  }
+
   // Verify that the original message belongs to this conversation.
   if (trimmedReplyToId) {
     const originalMessage = await prisma.message.findFirst({

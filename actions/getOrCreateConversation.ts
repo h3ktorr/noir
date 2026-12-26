@@ -15,7 +15,6 @@ export async function getOrCreateConversation(targetUserId: string) {
     return { success: false, error: "Invalid recipient" };
   }
 
-  // Confirm the recipient exists.
   const recipient = await prisma.user.findUnique({
     where: { id: targetUserId },
     select: { id: true },
@@ -40,10 +39,34 @@ export async function getOrCreateConversation(targetUserId: string) {
     return { success: false, error: "Messaging is unavailable" };
   }
 
-  // The same two users always produce the same key.
+  // Both users must follow each other to open a direct conversation.
+  const [currentUserFollowsRecipient, recipientFollowsCurrentUser] =
+    await Promise.all([
+      prisma.follow.findFirst({
+        where: {
+          followerId: userId,
+          followingId: targetUserId,
+        },
+        select: { id: true },
+      }),
+      prisma.follow.findFirst({
+        where: {
+          followerId: targetUserId,
+          followingId: userId,
+        },
+        select: { id: true },
+      }),
+    ]);
+
+  if (!currentUserFollowsRecipient || !recipientFollowsCurrentUser) {
+    return {
+      success: false,
+      error: "You can only message users who follow you back.",
+    };
+  }
+
   const directKey = [userId, targetUserId].sort().join(":");
 
-  // Check whether this conversation already exists.
   const existingConversation = await prisma.conversation.findUnique({
     where: { directKey },
     select: {
@@ -56,7 +79,6 @@ export async function getOrCreateConversation(targetUserId: string) {
   });
 
   if (existingConversation) {
-    // Restore it to the inbox if the current user archived it.
     if (existingConversation.participants[0]?.archivedAt) {
       await prisma.conversationParticipant.updateMany({
         where: {
@@ -90,8 +112,6 @@ export async function getOrCreateConversation(targetUserId: string) {
       conversationId: conversation.id,
     };
   } catch (error) {
-    // Another request may have created the same conversation
-    // at the same time. Reuse it instead of creating a duplicate.
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"

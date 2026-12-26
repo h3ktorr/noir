@@ -779,6 +779,8 @@ const SingleMessage = ({
 
   // Start replying to a message.
   const handleReply = (message: Message) => {
+    if (!conversation?.canSendMessage) return;
+
     setReplyingTo(message);
     messageInputRef.current?.focus();
   };
@@ -1120,6 +1122,7 @@ const SingleMessage = ({
   ) => {
     event.preventDefault();
 
+    if (!conversation.canSendMessage) return;
     if (isSending || isUploadingMedia) return;
     if (!content.trim() && !selectedMedia) return;
 
@@ -1756,7 +1759,11 @@ const SingleMessage = ({
                       <button
                         type="button"
                         onClick={() => handleReply(message)}
-                        disabled={isSending || !!message.deletedAt}
+                        disabled={
+                          !conversation.canSendMessage ||
+                          isSending ||
+                          !!message.deletedAt
+                        }
                         className="flex items-center gap-1 text-[10px] opacity-60 hover:opacity-100 transition-opacity disabled:opacity-30"
                         title="Reply to message"
                       >
@@ -1824,8 +1831,25 @@ const SingleMessage = ({
         <div ref={messagesEndRef} />
       </div>
 
+            {/* Messaging Restriction Notice */}
+      {!conversation.canSendMessage && (
+        <div className="border-t border-foreground/20 px-4 py-4 text-center">
+          <p className="text-sm font-medium">
+            {conversation.messageRestriction === "MUTUAL_FOLLOW_REQUIRED"
+              ? "You can no longer send messages to this user."
+              : "Messaging is unavailable."}
+          </p>
+
+          {conversation.messageRestriction === "MUTUAL_FOLLOW_REQUIRED" && (
+            <p className="mt-1 text-xs text-foreground/60">
+              You can send messages again when you both follow each other.
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Reply Preview */}
-      {replyingTo && (
+      {conversation.canSendMessage && replyingTo && (
         <div className="px-3 pt-3 sm:px-4 border-t border-foreground/20">
           <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-foreground/5">
             <div className="min-w-0 border-l-4 border-foreground/50 pl-3">
@@ -1854,7 +1878,7 @@ const SingleMessage = ({
       )}
 
       {/* Media Preview */}
-      {selectedMedia && mediaPreview && (
+      {conversation.canSendMessage && selectedMedia && mediaPreview && (
         <div className="px-3 pt-3 sm:px-4 border-t border-foreground/20">
           <div className="relative w-36 max-w-full">
             {selectedMedia.type.startsWith("image/") ? (
@@ -1889,65 +1913,67 @@ const SingleMessage = ({
       )}
 
       {/* Messages Footer */}
-      <form
-        onSubmit={handleSendMessage}
-        className="flex shrink-0 items-center justify-center gap-2 border-t border-foreground p-3 sm:gap-3 sm:p-4"
-      >
-        <input
-          ref={mediaInputRef}
-          type="file"
-          accept="image/*,video/mp4,video/webm,video/quicktime"
-          onChange={handleMediaChange}
-          className="hidden"
-          disabled={isSending}
-        />
-
-        <button
-          type="button"
-          onClick={() => mediaInputRef.current?.click()}
-          disabled={isSending}
-          title="Attach image or video"
-          className="flex shrink-0 items-center justify-center cursor-pointer disabled:opacity-50"
+      {conversation.canSendMessage && (
+        <form
+          onSubmit={handleSendMessage}
+          className="flex shrink-0 items-center justify-center gap-2 border-t border-foreground p-3 sm:gap-3 sm:p-4"
         >
-          <ImagePlus size={22} />
-        </button>
-
-        <div className="flex shrink-0 items-center justify-center">
-          <EmojiPicker
-            onSelect={handleEmojiSelect}
+          <input
+            ref={mediaInputRef}
+            type="file"
+            accept="image/*,video/mp4,video/webm,video/quicktime"
+            onChange={handleMediaChange}
+            className="hidden"
             disabled={isSending}
           />
-        </div>
 
-        <input
-          ref={messageInputRef}
-          type="text"
-          value={content}
-          onChange={(event) => handleContentChange(event.target.value)}
-          placeholder={
-            replyingTo ? "Write a reply..." : "Type a message..."
-          }
-          disabled={isSending}
-          className="min-w-0 flex-1 rounded-full border border-foreground bg-background p-2 text-sm text-foreground focus:outline-none disabled:opacity-50 sm:text-base"
-        />
+          <button
+            type="button"
+            onClick={() => mediaInputRef.current?.click()}
+            disabled={isSending}
+            title="Attach image or video"
+            className="flex shrink-0 items-center justify-center cursor-pointer disabled:opacity-50"
+          >
+            <ImagePlus size={22} />
+          </button>
 
-        <button
-          type="submit"
-          disabled={
-            (!content.trim() && !selectedMedia) ||
-            isSending ||
-            isUploadingMedia
-          }
-          className="cursor-pointer bg-foreground text-background p-3 rounded-full disabled:opacity-50"
-          title={
-            isUploadingMedia
-              ? "Uploading media..."
-              : "Send message"
-          }
-        >
-          <Send size={20} />
-        </button>
-      </form>
+          <div className="flex shrink-0 items-center justify-center">
+            <EmojiPicker
+              onSelect={handleEmojiSelect}
+              disabled={isSending}
+            />
+          </div>
+
+          <input
+            ref={messageInputRef}
+            type="text"
+            value={content}
+            onChange={(event) => handleContentChange(event.target.value)}
+            placeholder={
+              replyingTo ? "Write a reply..." : "Type a message..."
+            }
+            disabled={isSending}
+            className="min-w-0 flex-1 rounded-full border border-foreground bg-background p-2 text-sm text-foreground focus:outline-none disabled:opacity-50 sm:text-base"
+          />
+
+          <button
+            type="submit"
+            disabled={
+              (!content.trim() && !selectedMedia) ||
+              isSending ||
+              isUploadingMedia
+            }
+            className="cursor-pointer bg-foreground text-background p-3 rounded-full disabled:opacity-50"
+            title={
+              isUploadingMedia
+                ? "Uploading media..."
+                : "Send message"
+            }
+          >
+            <Send size={20} />
+          </button>
+        </form>
+      )}
     </div>
   );
 };
