@@ -123,7 +123,7 @@ const ProfileActions = ({ userId, username, isBlocked }: Props) => {
       )}
 
       {showReport && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-2xl bg-background p-6 shadow-xl">
             <h2 className="text-lg font-semibold">Report @{username}</h2>
 
