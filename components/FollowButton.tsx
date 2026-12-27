@@ -1,6 +1,6 @@
 "use client";
 
-import { followUser } from "@/action";
+import { followUser } from "@/actions/followUser";
 import { useOptimistic, useState } from "react";
 
 const FollowButton = ({userId, isFollowed}: {userId: string, isFollowed: boolean}) => {

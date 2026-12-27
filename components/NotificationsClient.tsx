@@ -2,10 +2,8 @@
 "use client";
 
 import ImageComp from "@/components/ImageComp";
-import {
-  markNotificationAsRead,
-  markAllNotificationsAsRead,
-} from "@/action";
+import { markNotificationAsRead } from "@/actions/markNotificationAsRead";
+import { markAllNotificationsAsRead } from "@/actions/markAllNotificationsAsRead";
 import { socket } from "@/socket";
 import {
   useCallback,

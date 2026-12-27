@@ -2,6 +2,7 @@
 
 import { useSignUp } from '@clerk/nextjs'
 import { Loader2 } from 'lucide-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
@@ -409,9 +410,9 @@ export default function Page() {
 
         <p className="text-sm mt-2">
           Already have an account?{" "}
-          <a href="/sign-in" className="text-purple-500 hover:underline">
+          <Link href="/sign-in" className="text-purple-500 hover:underline">
             Sign in
-          </a>
+          </Link>
         </p>
       </div>
     </div>

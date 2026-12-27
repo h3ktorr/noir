@@ -1,7 +1,9 @@
 
 "use client";
 
-import { likePost, repostPost, savePost } from "@/action";
+import { likePost } from "@/actions/likePost";
+import { repostPost } from "@/actions/repostPost";
+import { savePost } from "@/actions/savePost";
 import {
   Bookmark,
   Heart,

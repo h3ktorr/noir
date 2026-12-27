@@ -5,7 +5,7 @@ import {Post as PostType} from "@prisma/client";
 import Post from "./Post";
 import { useUser } from "@clerk/nextjs";
 import { useActionState, useEffect, useState } from "react";
-import { addComment } from "@/action";
+import { addComment } from "@/actions/addComment";
 
 type CommentWithDetails = PostType & {
   user: { 

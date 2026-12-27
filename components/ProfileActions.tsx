@@ -4,7 +4,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Ellipsis, Ban, Flag, Loader2 } from "lucide-react";
-import { blockUser, unblockUser, reportUser } from "@/action";
+import { blockUser } from "@/actions/blockUser";
+import { unblockUser } from "@/actions/unblockUser";
+import { reportUser } from "@/actions/reportUser";
 
 type Props = {
   userId: string;

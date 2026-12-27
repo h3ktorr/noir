@@ -10,7 +10,7 @@ import { auth } from "@clerk/nextjs/server";
 import FollowButton from "@/components/FollowButton";
 import EditProfile from "@/components/EditProfile";
 import ProfileActions from "@/components/ProfileActions";
-import { getBlockStatus } from "@/action";
+import { getBlockStatus } from "@/actions/getBlockStatus";
 import ProfileFollowStats from "@/components/ProfileFollowStats";
 import MessageButton from "@/components/MessageButton";
 import { getStories } from "@/actions/getStories";

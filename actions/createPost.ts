@@ -7,7 +7,7 @@ import {
   ImageKitUploadNetworkError,
   upload,
 } from "@imagekit/next";
-import { addPost } from "@/action";
+import { addPost } from "@/actions/addPost";
 
 const abortController = new AbortController();
 

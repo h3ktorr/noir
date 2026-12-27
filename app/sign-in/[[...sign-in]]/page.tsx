@@ -5,6 +5,7 @@ import { OAuthStrategy } from '@clerk/shared/types'
 import { useRouter } from 'next/navigation';
 import { useState } from "react";
 import { Loader2 } from 'lucide-react';
+import Link from 'next/link';
 
 export default function Page() {
   const { signIn, errors } = useSignIn()
@@ -520,7 +521,7 @@ const [isResettingPassword, setIsResettingPassword] = useState(false)
           </>
           )}
         </button>
-        <p className="text-sm mt-3">Don't have an account? <a href="/sign-up" className="text-purple-500 hover:underline ">Sign up</a></p>
+        <p className="text-sm mt-3">Don't have an account? <Link href="/sign-up" className="text-purple-500 hover:underline ">Sign up</Link></p>
       </div>
     </div>
   )

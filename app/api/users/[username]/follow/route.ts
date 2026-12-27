@@ -6,7 +6,7 @@ const LIMIT = 20;
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ userId: string }> },
+  { params }: { params: Promise<{ username: string }> },
 ) {
   try {
     const { userId } = await auth();
@@ -15,7 +15,7 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { userId: username } = await params;
+    const { username } = await params;
 
     const searchParams = req.nextUrl.searchParams;
     const type = searchParams.get("type");
