@@ -99,6 +99,7 @@ export default function Page() {
   const [isVerifyingCode, setIsVerifyingCode] = useState(false)
   const [isResendingCode, setIsResendingCode] = useState(false)
   const [formError, setFormError] = useState('')
+  const [formSuccessMessage, setFormSuccessMessage] = useState('')
 
   // STEP 1: create sign-up
   const signUpWithGoogle = async () => {
@@ -172,6 +173,7 @@ export default function Page() {
 
     setIsVerifyingCode(true)
     setFormError('')
+    setFormSuccessMessage('')
 
     try {
       const { error } = await signUp.verifications.verifyEmailCode({
@@ -213,6 +215,7 @@ export default function Page() {
   const handleResendCode = async () => {
     setIsResendingCode(true)
     setFormError('')
+    setFormSuccessMessage('')
 
     try {
       const { error } = await signUp.verifications.sendEmailCode()
@@ -223,7 +226,7 @@ export default function Page() {
         return
       }
 
-      setFormError('A new verification code has been sent to your email.')
+      setFormSuccessMessage('A new verification code has been sent to your email.')
     } catch (err) {
       console.error('Resend code exception:', err)
       setFormError('Something went wrong while resending your code.')
@@ -251,6 +254,10 @@ export default function Page() {
 
             {formError && (
               <p className="text-sm text-red-500">{formError}</p>
+            )}
+
+            {formSuccessMessage && (
+              <p className="text-sm text-green-500">{formSuccessMessage}</p>
             )}
 
             <button
