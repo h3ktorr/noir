@@ -10,6 +10,14 @@ const isPublicRoute = createRouteMatcher([
 
 export default clerkMiddleware(
   async (auth, req) => {
+    // TEMPORARY: Inspect headers forwarded by Northflank.
+    console.log("NOIR DEPLOYMENT HEADERS", {
+      host: req.headers.get("host"),
+      forwardedHost: req.headers.get("x-forwarded-host"),
+      forwardedProto: req.headers.get("x-forwarded-proto"),
+      url: req.url,
+    });
+
     // Allow authentication pages, OAuth callback and Clerk webhooks.
     if (isPublicRoute(req)) {
       return;
