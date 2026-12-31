@@ -17,6 +17,7 @@ export default clerkMiddleware(
       forwardedProto: req.headers.get("x-forwarded-proto"),
       url: req.url,
     });
+    console.error("NOIR PROXY EXECUTED:", req.url);
 
     // Allow authentication pages, OAuth callback and Clerk webhooks.
     if (isPublicRoute(req)) {
